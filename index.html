@@ -389,8 +389,8 @@ function vCrewEv(){const c=S.crew[S.copen];if(!c){S.copen=null;return vCrew()}
  <section class="panel"><h2>שיבוץ <small class="mut">${miss?`חסרים ${miss} מתוך ${c.guards}`:`${c.guards} מתוך ${c.guards} שובצו`}</small></h2>
  <div class="crew">${c.staff.map(who).join('')||'<p class="empty">עוד אין שיבוץ.</p>'}</div></section>`}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
- app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p><p class="sub">ההרשאה שלך: ${esc(TROLE.manager)}. אתה רואה את האירועים הסגורים ואת השיבוץ, בלי מחירים ותשלומים.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-8</p></section>`}
+ app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-9</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast]');if(!b)return;ev.stopPropagation();
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
  if(b.dataset.act==='cback'){S.copen=null;render();return}
@@ -405,7 +405,7 @@ function usersPanel(){const a=S.access||{},tm=Object.entries(a.team||{}).sort((x
  <div class="rows">${tm.map(([em,m])=>`<div class="row urow" data-em="${esc(em)}"><div class="f"><span>${esc(m.name||'')}</span><b dir="ltr" style="text-align:start;word-break:break-all">${esc(em)}</b></div><label class="f">הרשאה<select data-act2="urole">${Object.entries(TROLE).map(([k,l])=>`<option value="${k}" ${k===m.role?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">טלפון להזמנה<input data-uph type="tel" value="${esc(m.phone||'')}"></label><span class="bar" style="margin:0"><button class="btn sm" data-act="uinv">שליחת הזמנה בוואטסאפ</button><button class="btn sm danger" data-act="urm">הסרה</button></span></div>`).join('')||'<p class="empty">עוד לא הוספת משתמשים.</p>'}</div>
  <h3>הוספת משתמש</h3><div class="grid"><label class="f">שם<input id="unm" autocomplete="off"></label><label class="f">כתובת Gmail<input id="uem" type="email" dir="ltr" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="f">טלפון (להזמנה בוואטסאפ)<input id="uph" type="tel"></label><label class="f">הרשאה<select id="url">${Object.entries(TROLE).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
  <div class="bar"><button class="btn pri" data-act="uadd">הוספה</button></div><p class="msg" id="umsg"></p>`}
-function invText(m){return`שלום ${(m.name||'').split(' ')[0]||''},\nהוספתי אותך למערכת של APEX אבטחה (${TROLE[m.role]||''}).\nנכנסים מהקישור הזה עם חשבון ה־Google שלך (${m.email}):\n${window.APEX_FB&&APEX_FB.inviteLink?APEX_FB.inviteLink():location.href}\nאחרי הכניסה אפשר להוסיף למסך הבית מתפריט הדפדפן.`}
+function invText(m){return`שלום ${(m.name||'').split(' ')[0]||''},\nהוספתי אותך למערכת של APEX אבטחה.\nנכנסים מהקישור הזה עם חשבון ה־Google שלך (${m.email}):\n${window.APEX_FB&&APEX_FB.inviteLink?APEX_FB.inviteLink():location.href}\nאחרי הכניסה אפשר להוסיף למסך הבית מתפריט הדפדפן.`}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button[data-act]');if(!t||S.role!=='owner')return;const a=t.dataset.act;if(!['uadd','urm','uinv','urulesok'].includes(a))return;
  S.access=S.access||{team:{}};S.access.team=S.access.team||{};const row=t.closest('[data-em]'),em=row&&row.dataset.em;
  const redraw=()=>{S.sopen=S.sopen||new Set();S.sopen.add('users');vSettings()};
@@ -829,7 +829,7 @@ function markBackup(){S.settings.lastBackup=Date.now();saveSet();if(S.view==='ho
 function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX_FB&&APEX_FB.user?'מחובר בתור '+esc(APEX_FB.user.email)+'. ':''}הנתונים נשמרים בחשבון, וגם במכשיר כדי שהמערכת תיפתח מיד ותעבוד בלי אינטרנט.</p>
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-8</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-9</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
