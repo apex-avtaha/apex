@@ -390,7 +390,7 @@ function vCrewEv(){const c=S.crew[S.copen];if(!c){S.copen=null;return vCrew()}
  <div class="crew">${c.staff.map(who).join('')||'<p class="empty">עוד אין שיבוץ.</p>'}</div></section>`}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p><p class="sub">ההרשאה שלך: ${esc(TROLE.manager)}. אתה רואה את האירועים הסגורים ואת השיבוץ, בלי מחירים ותשלומים.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-7</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-8</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast]');if(!b)return;ev.stopPropagation();
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
  if(b.dataset.act==='cback'){S.copen=null;render();return}
@@ -809,8 +809,8 @@ function vSettings(){const s=S.settings;S.sopen=S.sopen||new Set();
  <p class="sub" style="margin:12px 0 0">תוספת שבת וחג נכנסת כשמסמנים "שבת או חג" באירוע או במחשבון.</p>`)}
  ${sec('quote','הצעת מחיר',`ההצעה הבאה: מס׳ ${nextNo()}${N(s.validDays)?` · בתוקף ${fmt(N(s.validDays))} ימים`:''}`,`<div class="grid">${f('quoteStart','מספר ההצעה הבאה','number',`placeholder="${nextNo()}"`)}${f('validDays','תוקף ההצעה (ימים)','number')}${ta('payTerms','תנאי תשלום','לדוגמה: 50% מקדמה באישור ההצעה, והיתרה עד 7 ימים אחרי האירוע')}${ta('cancelTerms','תנאי ביטול','לדוגמה: ביטול עד 72 שעות לפני האירוע ללא חיוב')}${ta('incl','"השירות כולל" ברירת מחדל')}</div><p class="sub" style="margin:12px 0 0">המספור עולה לבד בכל הצעה חדשה. מספר נמוך מההצעה האחרונה לא נלקח בחשבון.</p>`)}
  ${sec('team','מנהל צוות, קבלנים ווצאפ',`${team.length} אנשי קשר${noPh?` · חסר טלפון ל־${noPh}`:''}`,`<p class="sub" style="margin:0 0 10px">אלה מקבלים את פרטי האירוע בווצאפ. התעריף של קבלן נכנס לבד לשיבוץ, כשבוחרים שהמאבטח הגיע דרכו.</p>
- <div class="rows">${team.map(p=>`<div class="row trow" data-pid="${esc(p.id)}"><label class="f">שם<input data-p="name" value="${esc(p.name)}"></label><label class="f">טלפון<input data-p="phone" type="tel" value="${esc(p.phone)}"></label>${pChips(p)}${pRates(p)}${waNum(p.phone)?'':'<small class="neg wide">בלי מספר טלפון תקין אי אפשר לשלוח בווצאפ.</small>'}</div>`).join('')||'<p class="empty">עוד אין מנהל צוות או קבלנים.</p>'}</div>
- <div class="bar"><button class="btn sm" data-act="addteam" data-role="מנהל צוות">+ מנהל צוות</button><button class="btn sm" data-act="addteam" data-role="קבלן">+ קבלן</button></div>
+ <div class="rows">${team.map(p=>{const co=hasR(p,'קבלן')&&!hasR(p,'מנהל צוות');return`<div class="row trow" data-pid="${esc(p.id)}"><label class="f">${co?'שם החברה':'שם'}<input data-p="name" value="${esc(p.name)}" ${co?'placeholder="לדוגמה: מגן אבטחה"':''}></label>${co?`<label class="f">איש קשר<input data-p="contact" value="${esc(p.contact||'')}" placeholder="למי פונים בהודעה"></label>`:''}<label class="f">טלפון<input data-p="phone" type="tel" value="${esc(p.phone)}"></label>${pChips(p)}${pRates(p)}${waNum(p.phone)?'':'<small class="neg wide">בלי מספר טלפון תקין אי אפשר לשלוח בווצאפ.</small>'}<button class="x" data-prm="${esc(p.id)}" aria-label="מחיקה">✕</button></div>`}).join('')||'<p class="empty">עוד אין מנהל צוות או קבלנים.</p>'}</div>
+ <div class="bar"><button class="btn pri" data-act="addteam" data-role="קבלן">+ הוספת חברת קבלן</button><button class="btn" data-act="addteam" data-role="מנהל צוות">+ הוספת מנהל צוות</button></div>
  <h3>נוסח ההודעה</h3><div class="grid">${f('waOpen','שורת פתיחה','text','placeholder="שלום {שם},"')}${f('waClose','שורת סיום','text')}${ck('waRate','לכלול תמיד את התעריף לשעה למאבטח')}</div><p class="sub" style="margin:6px 0 0">{שם} מוחלף בשם הפרטי של מי שמקבל את ההודעה.</p>`)}
  ${sec('new','אירוע חדש',[s.defStart&&s.defEnd?`${s.defStart}–${s.defEnd}`:'',s.defStatus,s.defGender,s.defMgr?'עם מנהל צוות':'',s.defRadios?'עם מכשירי קשר':''].filter(Boolean).join(' · '),`<p class="sub" style="margin:0 0 10px">כל אירוע חדש נפתח עם הערכים האלה, ובאירוע עצמו אפשר לשנות.</p><div class="grid">${f('defStart','משעה','time')}${f('defEnd','עד שעה','time')}${sl('defStatus','סטטוס',STATUSES)}${sl('defGender','צוות',['גברים','נשים','מעורב'])}${ck('defMgr','מנהל צוות מטעם אפקס')}${ck('defRadios','מכשירי קשר ומשלוח')}</div>`)}
  ${sec('inv','חשבוניות',(DOCS.includes(s.invType)?s.invType:DOCS[0])+(yKeys()?' · הפקה ישירה מחוברת':''),`<div class="grid">${sl('invType','סוג המסמך ברירת מחדל',DOCS)}<label class="f wide">קישור לחשבון שלך ביש חשבונית<input data-s="yeshUrl" type="url" inputmode="url" placeholder="${YESH}" value="${esc(s.yeshUrl)}"></label></div><p class="sub" style="margin:12px 0 10px">הכפתור "פתיחת יש חשבונית" באירוע פותח את הקישור הזה.</p><a class="btn sm" href="${esc(yeshLink())}" target="_blank" rel="noopener noreferrer">פתיחת יש חשבונית</a>
@@ -829,7 +829,7 @@ function markBackup(){S.settings.lastBackup=Date.now();saveSet();if(S.view==='ho
 function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX_FB&&APEX_FB.user?'מחובר בתור '+esc(APEX_FB.user.email)+'. ':''}הנתונים נשמרים בחשבון, וגם במכשיר כדי שהמערכת תיפתח מיד ותעבוד בלי אינטרנט.</p>
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-7</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-8</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -860,7 +860,7 @@ function waBody(e,rate){const c=calc(e),H=hours(e),g=N(e.guards),a=N(e.armed);
  const cl=waClose();return['*APEX אבטחה | פרטי אירוע*','',...L.filter(x=>String(x[1]||'').trim()).map(([k,v])=>`*${k}:* ${String(v).trim()}`),...(cl?['',cl]:[])].join('\n')}
 const waClose=()=>String(S.settings.waClose??'').trim();
 const waRecips=()=>Object.values(S.people).filter(p=>(hasR(p,'מנהל צוות')||hasR(p,'קבלן'))&&(p.name||'').trim()).sort((a,b)=>(hasR(a,'מנהל צוות')?0:1)-(hasR(b,'מנהל צוות')?0:1)||a.name.localeCompare(b.name));
-function waFor(e,p){const first=(p.name||'').trim().split(/\s+/)[0];let extra='';
+function waFor(e,p){const first=((hasR(p,'קבלן')&&p.contact)||p.name||'').trim().split(/\s+/)[0];let extra='';
  if(hasR(p,'קבלן')){const rs=e.staff.filter(r=>!isMgr(r)&&r.src===p.name),ar=rs.filter(isArmed).length;if(rs.length)extra=`*מבוקש ממך:* ${rs.length} ${e.gender==='נשים'?'מאבטחות':'מאבטחים'}${ar?`, מתוכם ${ar} חמושים`:''}`}
  else{const m=calc(e).mgr;if(m&&m.n===p.name)extra='אתה מנהל הצוות באירוע.'}
  const body=S.wa.txt,cl=waClose();const parts=cl?body.split('\n\n'+cl):[body];
@@ -906,7 +906,7 @@ document.addEventListener('click',ev=>{
  if(a==='ykeysave'){const uk=($('#yuk')?.value||'').trim(),sc=($('#ysec')?.value||'').trim();if(!uk||!sc){toast('צריך למלא את שני המפתחות',1);return}localStorage.setItem(YKS,JSON.stringify({userkey:uk,secret:sc}));vSettings();toast('המפתחות נשמרו בטלפון');return}
  if(a==='ykeyrm'){if(!yKeys()){toast('אין מפתחות שמורים');return}return confirmBox('להסיר את מפתחות יש חשבונית מהטלפון הזה?',()=>{localStorage.removeItem(YKS);vSettings();toast('המפתחות הוסרו')},null,'הסרה')}
  if(a==='imgrm'){S.settings[t.dataset.k]='';saveSet();vSettings();return}
- if(t.dataset.prm){const id=t.dataset.prm;confirmBox('למחוק את '+(S.people[id]?.name||'השורה')+' מהרשימה?',()=>{delete S.people[id];del('people/'+id);vPeople()});return}
+ if(t.dataset.prm){const id=t.dataset.prm;confirmBox('למחוק את '+(S.people[id]?.name||'השורה')+' מהרשימה?',()=>{delete S.people[id];del('people/'+id);if(S.view==='settings')vSettings();else vPeople()});return}
  if(a==='export')return exportData();
  if(a==='import')return $('#impf').click();
  if(a==='rules'){if(S.role==='owner'&&window.APEX_FB)APEX_FB.rules();return}
