@@ -181,10 +181,8 @@ body.noscroll{overflow:hidden}
 .sheet .tot{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:16px}
 .people .row{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)) 44px}
 @media(max-width:600px){.panel{padding:16px;border-radius:16px}.kp{gap:6px}.k{padding:9px 10px}.k b{font-size:16px}}
-.savebar{position:fixed;inset-inline:0;bottom:calc(var(--tab) + env(safe-area-inset-bottom));z-index:5;padding:14px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:linear-gradient(to bottom,transparent,var(--bg) 40%);display:flex;justify-content:center}
-.savebar .btn{width:100%;max-width:888px;min-height:52px;font-size:17px;box-shadow:0 6px 18px rgba(210,42,31,.3)}
-.tp{padding-bottom:80px}
-@media(min-width:900px){.savebar{bottom:calc(var(--tab) + 20px)}}
+.savebar{display:flex;gap:10px;margin:18px 0 8px}
+.savebar .btn{flex:1;min-height:52px;font-size:17px}
 #toast{position:fixed;top:calc(var(--top) + env(safe-area-inset-top) + 10px);left:50%;transform:translate(-50%,-16px);opacity:0;background:var(--ok);color:#fff;padding:10px 20px;border-radius:99px;font-weight:700;z-index:10;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #toast.bad{background:var(--acc)}#toast.on{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
@@ -413,8 +411,7 @@ function vEvent(){
  ${fld('guards','מספר מאבטחים','number','min="0"')}${sel('gender','צוות',['גברים','נשים','מעורב'])}${fld('armed','מתוכם חמושים','number','min="0"')}${sel('status','סטטוס',STATUSES)}
  <label class="inl wide"><input type="checkbox" data-act="mgr" id="mgrbox"> מנהל צוות מטעם אפקס (נוסף לשיבוץ)</label>
  <label class="f wide">הערות<textarea data-k="notes" style="min-height:70px"></textarea></label>
- </div></section>
- <button class="btn danger" data-act="delete" style="width:100%">מחיקת האירוע</button></div>
+ </div></section></div>
  <div class="tp" data-tp="price">
  <section class="panel"><h2>תמחור</h2><div class="grid">
  ${fld('clientTotal','סכום כולל ללקוח ₪')}${fld('clientRate','או: ₪ לשעת מאבטח')}
@@ -451,13 +448,13 @@ function vEvent(){
  <div class="msg wide" id="qmsg"></div><textarea id="qtxt" class="wide" hidden readonly></textarea>
  </div><canvas id="qprev" width="1240" height="1754" aria-label="תצוגה מקדימה של הצעת המחיר"></canvas></div></section>
  </div>
- <div class="savebar" hidden><button class="btn pri" data-act="save">שמירת האירוע</button></div>
  <div class="tp" data-tp="inv">
  <section class="panel"><h2>חשבונית ביש חשבונית</h2><div class="qwrap"><div>
  <dl class="tot" id="invbox" style="margin-top:0;padding-top:0;border:0"></dl>
  <div class="bar" style="margin:12px 0 0"><button class="btn dark" data-act="invcopy">העתקת הפרטים</button><a class="btn" href="${YESH}" target="_blank" rel="noopener noreferrer">פתיחת יש חשבונית</a></div>
  <div class="msg" id="invmsg"></div><textarea id="invtxt" hidden readonly></textarea></div>
- <div class="grid">${sel('inv.type','סוג המסמך',DOCS)}${fld('inv.no','מספר המסמך שהופק')}${fld('inv.dt','תאריך הפקה','date')}<p class="msg wide" id="invst" style="margin:0"></p></div></div></section> </div>`;
+ <div class="grid">${sel('inv.type','סוג המסמך',DOCS)}${fld('inv.no','מספר המסמך שהופק')}${fld('inv.dt','תאריך הפקה','date')}<p class="msg wide" id="invst" style="margin:0"></p></div></div></section> </div>
+ <div class="savebar"><button class="btn pri" data-act="save" hidden>שמירת האירוע</button><button class="btn danger" data-act="delete">מחיקת האירוע</button></div>`;
  for(const el of app.querySelectorAll('[data-k]')){const v=getK(e,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v===true?'true':v===false?'false':(v??'')}
  for(const k of['extras','staff','inPay'])drawRows(e,k);drawPay(e);
  $('#dl-people').innerHTML=Object.values(S.people).map(p=>`<option value="${esc(p.name)}"></option>`).join('');
@@ -605,7 +602,7 @@ function vSettings(){const s=S.settings;const f=(k,l,t)=>`<label class="f">${l}<
 function acctPanel(){return`<section class="panel"><h2>חשבון וגיבוי</h2><p class="sub" style="margin:0 0 10px">${window.APEX_FB&&APEX_FB.user?'מחובר בתור '+esc(APEX_FB.user.email)+'. ':''}הנתונים נשמרים בחשבון, וגם במכשיר כדי שהמערכת תיפתח מיד ותעבוד בלי אינטרנט.</p>
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button><button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p></section>
- <p class="sub" style="text-align:center">APEX אבטחה · גרסה 1</p>`}
+ <p class="sub" style="text-align:center">APEX אבטחה · גרסה 2</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -615,7 +612,7 @@ async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=ne
 /* ---------- unsaved changes ---------- */
 const evSnap=e=>{const{cal,saved,sent,...r}=e;return JSON.stringify(r)};
 const isDirty=e=>!!e&&S.baseId===e.id&&(e.saved===false||evSnap(e)!==S.base);
-function barRefresh(e){const b=$('.savebar');if(!b)return;const d=isDirty(e);b.hidden=!d;b.firstElementChild.textContent=e.saved===false?'שמירת האירוע':'שמירת השינויים'}
+function barRefresh(e){const b=$('.savebar [data-act=save]');if(!b)return;const d=isDirty(e);b.hidden=!d;b.textContent=e.saved===false?'שמירת האירוע':'שמירת השינויים'}
 function leaveGuard(go){const e=S.events[S.open];const proceed=()=>{S.leaving=1;try{go()}finally{S.leaving=0}};
  if(!isDirty(e))return proceed();
  const isNew=e.saved===false;
