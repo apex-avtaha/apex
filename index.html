@@ -457,7 +457,7 @@ function inboxImport(docs){for(const x of docs){const id=x.id,d=x.data()||{};
   setTimeout(()=>db.doc('inbox/'+id).delete().catch(()=>{}),2500)}}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-12</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-13</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast],[data-cfilt]');if(!b)return;ev.stopPropagation();
  if(b.dataset.cfilt!==undefined){S.cfilt=b.dataset.cfilt;render();return}
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
@@ -903,7 +903,7 @@ function markBackup(){S.settings.lastBackup=Date.now();saveSet();if(S.view==='ho
 function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX_FB&&APEX_FB.user?'מחובר בתור '+esc(APEX_FB.user.email)+'. ':''}הנתונים נשמרים בחשבון, וגם במכשיר כדי שהמערכת תיפתח מיד ותעבוד בלי אינטרנט.</p>
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}${S.role==='owner'||S.role==='partner'?'<button class="btn" data-act="mydev">חיבור מכשיר נוסף שלי</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-12</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-13</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -1080,7 +1080,7 @@ window.APEX_START=(d,info)=>{db=d;info=info||{role:'owner'};S.role=info.role||'o
  db.doc('settings/access').onSnapshot(x=>{if(pend['settings/access'])return;S.access=x.exists?x.data():null;if(S.crewOn)cxWatch();if(S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
  let crewLive=0,evLive=0;const recon=()=>{if(crewLive&&evLive){S.crewOn=true;crewReconcile();cxWatch()}};
  if(db.qcol){let ib=null;const tryIb=()=>{if(!evLive)return;if(ib){inboxImport(ib);ib=null}};S.ibTry=tryIb;db.qcol('inbox').onSnapshot(snap=>{if(!snap.docs.length)return;ib=snap.docs;tryIb()},()=>{})}
- db.collection('crew').onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!crewLive)return;const c={};for(const x of snap.docs)c[x.id]=x.data();S.crew=c;if(!crewLive){crewLive=1;recon()}},()=>{});
+ db.collection('crew').onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!crewLive)return;const c={};for(const x of snap.docs)c[x.id]=x.data();S.crew=c;if(!crewLive){crewLive=1;recon()}else{clearTimeout(S.crT);S.crT=setTimeout(()=>{if(S.crewOn)crewReconcile()},1500)}},()=>{});
  db.collection('events').onSnapshot(snap=>{let ch=0;for(const d of snap.docs){const raw=d.data(),e=fix({...raw,id:d.id});if(pend['events/'+d.id]||busy['events/'+d.id]||(d.id===S.open&&focusedIn(app)))continue;if(JSON.stringify(e)!==JSON.stringify(S.events[d.id])){S.events[d.id]=e;ch=1}if(isLegacy(raw))saveEv(e)}
   const ids=new Set(snap.docs.map(d=>d.id));if(!snap.metadata||!snap.metadata.fromCache)for(const id of Object.keys(S.events))if(!ids.has(id)&&!pend['events/'+id]&&!busy['events/'+id]){delete S.events[id];ch=1}
   got.events=1;if(!evLive&&!(snap.metadata&&snap.metadata.fromCache)){evLive=1;recon();if(S.ibTry)S.ibTry()}if(S.ready&&ch&&!(S.view==='event'&&focusedIn(app)))render();if(ch)snapSave();ready()},()=>setSave('שגיאה בטעינה',1));
