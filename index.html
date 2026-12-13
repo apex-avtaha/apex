@@ -179,6 +179,7 @@ input[type=search]{border-radius:14px;padding-inline-start:14px}
 .qwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
 #qprev{width:100%;max-width:560px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;justify-self:center;box-shadow:0 6px 24px rgba(0,0,0,.08)}
 .msg{font-size:14px;color:var(--mute);min-height:20px;margin-top:6px}
+.ybox{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#ddd)}.ybox h3{margin:0 0 4px}.yprev img{display:block;width:100%;max-width:620px;margin:10px 0 0;border:1px solid var(--line,#ddd);border-radius:10px;background:#fff}.ydocs{margin:10px 0 0;padding-inline-start:18px}.ydocs:empty{display:none}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
 .dlg>div{background:var(--panel);border-radius:18px;padding:20px;max-width:420px;width:100%}
 .scroll{overflow-x:auto}
@@ -230,6 +231,11 @@ const METHODS=['העברה בנקאית','מזומן','ביט','פייבוקס',
 const DOCS=['חשבונית מס','חשבונית מס קבלה','חשבון עסקה','קבלה'];
 const YESH='https://user.yeshinvoice.co.il/';
 const CAL='Google Calendar';
+const YAPI='https://api.yeshinvoice.co.il/api/v1.1/';
+const YAPIPAGE='https://yeshinvoice.co.il/integrations/api';
+const YDOC={'חשבונית מס':8,'חשבונית מס קבלה':9,'חשבון עסקה':5,'קבלה':6};
+const YPAY={'העברה בנקאית':[2],'מזומן':[6],'ביט':[4,1],'פייבוקס':[4,3],'צ׳ק':[1],'אשראי':[3]};
+const YKS='apex-yesh-keys';
 const NONAME='עוד לא שובצו בשם';
 const DEF={vat:18,guardPay:75,armedPay:75,managerPay:75,clientRate:0,margin:25,radioCost:50,radioShip:300,incl:'פגישה מקדימה בשטח לצורך היערכות ותכנון מערך האבטחה\nתיאום מקדים, הצבת כוח האדם וניהול מערך האבטחה במהלך האירוע',phone:'',email:'',biz:'',bizId:'',address:'',stamp:'',sign:'',cGuard:'',cArmed:'',cMgr:'',travel:'',minHours:'',nightPct:'',nightFrom:'22:00',nightTo:'06:00',otPct:'',otAfter:'',shabbatPct:'',quoteStart:'',validDays:'',payTerms:'',cancelTerms:'',waOpen:'שלום {שם},',waClose:'נא לאשר קבלה.',waRate:false,defStart:'',defEnd:'',defStatus:'פנייה',defGender:'גברים',defMgr:false,defRadios:false,yeshUrl:'',invType:'',backupDays:7,lastBackup:0};
 const S={events:{},people:{},settings:{...DEF},view:'home',open:null,ready:false,filter:'',fstat:'',calc:null};
@@ -500,7 +506,8 @@ function vEvent(){
  <section class="panel"><h2>חשבונית ביש חשבונית</h2><div class="qwrap"><div>
  <dl class="tot" id="invbox" style="margin-top:0;padding-top:0;border:0"></dl>
  <div class="bar" style="margin:12px 0 0"><button class="btn dark" data-act="invcopy">העתקת הפרטים</button><a class="btn" href="${esc(yeshLink())}" target="_blank" rel="noopener noreferrer">פתיחת יש חשבונית</a></div>
- <div class="msg" id="invmsg"></div><textarea id="invtxt" hidden readonly></textarea></div>
+ <div class="msg" id="invmsg"></div><textarea id="invtxt" hidden readonly></textarea>
+ <div class="ybox" id="ybox"><h3>הפקה ישירה מהאפליקציה</h3><p class="sub" id="ysub"></p><div class="bar" style="margin:10px 0 0"><button class="btn pri" data-act="yprev">תצוגה מקדימה</button></div><div class="msg" id="ymsg"></div><div class="yprev" id="yprev"></div><ul class="ydocs" id="ydocs"></ul></div></div>
  <div class="grid">${sel('inv.type','סוג המסמך',DOCS)}${fld('inv.no','מספר המסמך שהופק')}${fld('inv.dt','תאריך הפקה','date')}<p class="msg wide" id="invst" style="margin:0"></p></div></div></section> </div>
  <div class="savebar"><button class="btn pri" data-act="save" hidden>שמירת האירוע</button><button class="btn danger" data-act="delete">מחיקת האירוע</button></div>`;
  for(const el of app.querySelectorAll('[data-k]')){const v=getK(e,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v===true?'true':v===false?'false':(v??'')}
@@ -588,7 +595,58 @@ function invRows(e,c){return[['לקוח',e.client],['ח.פ. / ע.מ.',e.taxId],[
 function invRefresh(e,c){
  $('#invbox').innerHTML=invRows(e,c).map(([k,v])=>`<dt>${esc(k)}</dt><dd class="${v?'':'neg'}">${esc(v||'חסר')}</dd>`).join('');
  const miss=[!e.client&&'שם לקוח',!e.taxId&&'ח.פ.',!c.net&&'סכום'].filter(Boolean);
- $('#invst').innerHTML=(e.inv.no||'').trim()?`<span class="pos">${esc(e.inv.type)} מס׳ ${esc(e.inv.no)} הופקה${e.inv.dt?' ב־'+dmy(e.inv.dt):''}.</span>`:`עוד לא הופק מסמך.${miss.length?` <span class="neg">חסר: ${miss.join(', ')}.</span>`:''} אחרי ההפקה ביש חשבונית רושמים כאן את המספר.`}
+ yRefresh(e);
+ $('#invst').innerHTML=(e.inv.no||'').trim()?`<span class="pos">${esc(e.inv.type)} מס׳ ${esc(e.inv.no)} הופקה${e.inv.dt?' ב־'+dmy(e.inv.dt):''}.</span>`:`עוד לא הופק מסמך.${miss.length?` <span class="neg">חסר: ${miss.join(', ')}.</span>`:''} מסמך שמופק ביש חשבונית ידנית, רושמים כאן את המספר שלו.`}
+
+/* ---------- Yesh Invoice API ---------- */
+function yKeys(){try{const k=JSON.parse(localStorage.getItem(YKS)||'null');return k&&k.secret&&k.userkey?k:null}catch(_){return null}}
+const ydt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+const yCode=e=>YDOC[e.inv.type]||8;
+const yUKey=e=>(String(e.id).slice(-15)+'d'+yCode(e)).slice(0,20);
+const yPays=e=>(e.inPay||[]).filter(p=>N(p.amt)>0).map(p=>{const m=YPAY[p.m]||[7];return{Price:r2(N(p.amt)),TypeID:m[0],PaymentAppType:m[1]??-1,NumberofPayments:1,DueDate:p.dt||today(),CardType:-1,TransactionType:-1}});
+function yBody(e){const c=calc(e),code=yCode(e),now=ydt(new Date());
+ const b={DocumentType:code,CurrencyID:2,LangID:359,vatPercentage:N(S.settings.vat),ExchangeRate:1,RoundPriceAuto:false,SendEmail:false,SendSMS:false,statusID:1,isDraft:false,DateCreated:now,MaxDate:now,hideMaxDate:true,DocumentUniqueKey:yUKey(e),
+  Customer:{ID:-1,Name:(e.client||'').trim(),NameInvoice:(e.client||'').trim(),FullName:(e.contact||e.client||'').trim(),NumberID:(e.taxId||'').trim(),EmailAddress:(e.email||'').trim(),Phone:(e.phone||'').trim(),CountryCode:'IL'}};
+ if(code!==6)b.items=[{Name:invDesc(e),Quantity:1,Price:r2(c.net),vatType:1,SkuID:-1}];
+ if(code===6||code===9)b.payments=yPays(e);
+ return b}
+const ySig=e=>{const b=yBody(e);delete b.DateCreated;delete b.MaxDate;return JSON.stringify(b)};
+const ySum=e=>r2(yPays(e).reduce((s,p)=>s+p.Price,0));
+function yCheck(e){const c=calc(e),code=yCode(e);
+ if(!(e.client||'').trim())return 'חסר שם לקוח בלשונית "פרטים".';
+ if(code!==6&&!(c.net>0))return 'אין סכום לאירוע. קובעים מחיר בלשונית "תמחור".';
+ if(code===6&&!(ySum(e)>0))return 'לקבלה צריך לרשום קודם את התשלום שהתקבל, בלשונית "תשלומים".';
+ if(code===9&&Math.abs(ySum(e)-r2(c.gross))>1)return `לחשבונית מס קבלה, סכום התשלומים שנרשמו (${ils(ySum(e))}) צריך להיות שווה לסה״כ לתשלום (${ils(c.gross)}). מתקנים בלשונית "תשלומים", או בוחרים "חשבונית מס".`;
+ return ''}
+async function yCall(path,body){const k=yKeys();if(!k)throw new Error('nokeys');let r,j;
+ try{r=await fetch(YAPI+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':JSON.stringify({secret:k.secret,userkey:k.userkey})},body:JSON.stringify(body)})}catch(_){throw new Error('net')}
+ try{j=await r.json()}catch(_){throw new Error('api:השרת החזיר תשובה לא צפויה (קוד '+r.status+')')}
+ if(!j||!j.Success)throw new Error('api:'+((j&&(j.ErrorMessage||j.Message))||'קוד '+r.status));return j.ReturnValue}
+function yErr(x){const m=String(x&&x.message||x);
+ if(m==='nokeys')return 'עוד לא הוזנו מפתחות API של יש חשבונית בטלפון הזה. מזינים אותם בהגדרות, בחלק "חשבוניות".';
+ if(m==='net')return 'לא הצלחתי להתחבר ליש חשבונית. אם האינטרנט תקין, כנראה יש חשבונית לא מאפשרת פנייה ישירה מאפליקציה בדפדפן, וצריך להוסיף שרת ביניים קטן. שום מסמך לא הופק.';
+ const t=m.replace(/^api:/,'');let h='';
+ if(/api|מסלול|חבילה|plan|package|הרשא|permission/i.test(t))h=' אם החשבון לא כולל API, צריך להפעיל את מודול ה־API ביש חשבונית (לחשבונות חדשים במסלול הבסיסי, מסלול "יש התקדמות").';
+ else if(/key|מפתח|secret|userkey|auth|token/i.test(t))h=' כדאי לבדוק שהמפתחות הועתקו נכון, בהגדרות תחת "חשבוניות".';
+ else if(/unique|כבר קיים|exist|duplicate/i.test(t))h=' נראה שהמסמך הזה כבר הופק. בודקים ברשימת המסמכים ביש חשבונית.';
+ return 'יש חשבונית החזירה שגיאה: '+t+'.'+h}
+function yRefresh(e){const b=$('#ybox');if(!b)return;const k=yKeys(),docs=e.inv.docs||[],dn=docs.find(d=>d.type===e.inv.type);
+ $('#ysub').textContent=!k?'כדי להפיק מכאן, מזינים פעם אחת את מפתחות ה־API בהגדרות, בחלק "חשבוניות".':dn?`${e.inv.type} מס׳ ${dn.no} כבר הופקה מכאן. כדי להפיק מסמך אחר, משנים את "סוג המסמך" למטה.`:`מפיק ${e.inv.type} ביש חשבונית מהפרטים שלמעלה. קודם רואים תצוגה מקדימה, והמסמך יוצא רק אחרי אישור שלך.`;
+ const pb=b.querySelector('[data-act=yprev]');if(pb)pb.disabled=!k||!!dn;
+ $('#ydocs').innerHTML=docs.map(d=>`<li>${esc(d.type)} מס׳ ${esc(d.no)}${d.dt?' · '+dmy(d.dt):''}${/^https:\/\//.test(d.pdf||'')?` · <a href="${esc(d.pdf)}" target="_blank" rel="noopener noreferrer">PDF</a>`:''}</li>`).join('');
+ if(S.yp&&S.yp.id===e.id&&S.yp.sig!==ySig(e)){S.yp=null;$('#yprev').innerHTML='';$('#ymsg').textContent='הפרטים השתנו מאז התצוגה המקדימה, צריך תצוגה מקדימה חדשה.'}}
+function yPreview(e,t){const m=$('#ymsg'),err=yCheck(e);if(err){m.innerHTML=`<span class="neg">${esc(err)}</span>`;return}
+ t.disabled=true;m.textContent='מכין תצוגה מקדימה…';$('#yprev').innerHTML='';const sig=ySig(e);
+ yCall('createDocumentPreview',yBody(e)).then(rv=>{if(S.open!==e.id)return;const imgs=(Array.isArray(rv)?rv:[rv]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u));S.yp={id:e.id,sig};
+  $('#yprev').innerHTML=imgs.map((u,i)=>`<img src="${esc(u)}" alt="עמוד ${i+1} בתצוגה המקדימה">`).join('')+`<div class="bar" style="margin:10px 0 0"><button class="btn pri" data-act="yissue">הפקת ${esc(e.inv.type)} סופית</button><button class="btn" data-act="ycancel">ביטול</button></div>`;
+  m.textContent=(imgs.length?'זו התצוגה המקדימה מיש חשבונית. אם הכל נכון, מפיקים.':'יש חשבונית אישרה את הפרטים, אבל לא החזירה תמונה. אפשר להפיק או לבטל.')+((yCode(e)===8||yCode(e)===9)&&!(e.taxId||'').trim()?' שים לב: חסר ח.פ. של הלקוח. בחשבונית מס בסכום גבוה ללקוח עסקי, רשות המסים דורשת אותו כדי לתת מספר הקצאה.':'')})
+ .catch(x=>{if(S.open===e.id)m.innerHTML=`<span class="neg">${esc(yErr(x))}</span>`}).finally(()=>{t.disabled=false;if(S.open===e.id)yRefresh(e)})}
+function yIssue(e){const m=$('#ymsg'),type=e.inv.type;for(const b of app.querySelectorAll('#yprev button'))b.disabled=true;m.textContent='מפיק…';
+ yCall('createDocument',yBody(e)).then(rv=>{rv=rv||{};const d={type,no:String(rv.docNumber??''),dt:today(),id:rv.id??'',pdf:/^https:\/\//.test(rv.pdfurl||'')?rv.pdfurl:'',url:/^https:\/\//.test(rv.url||'')?rv.url:''};
+  const clean=S.open===e.id&&!isDirty(e);e.inv.docs=[...(e.inv.docs||[]),d];e.inv.no=d.no;e.inv.dt=d.dt;e.saved=true;saveEv(e,1);S.yp=null;toast(type+' הופקה');
+  if(S.open!==e.id)return;if(clean)S.base=evSnap(e);for(const k of['inv.no','inv.dt']){const el=app.querySelector(`[data-k="${k}"]`);if(el)el.value=getK(e,k)}$('#yprev').innerHTML='';refresh(e);barRefresh(e);
+  $('#ymsg').innerHTML=`<span class="pos">${esc(type)} מס׳ ${esc(d.no)} הופקה ונשמרה באירוע.</span>${d.pdf?` <a href="${esc(d.pdf)}" target="_blank" rel="noopener noreferrer">פתיחת ה־PDF</a>`:''}`})
+ .catch(x=>{if(S.open!==e.id)return;m.innerHTML=`<span class="neg">${esc(yErr(x))}</span>`;for(const b of app.querySelectorAll('#yprev button'))b.disabled=false})}
 
 /* ---------- Google Calendar ---------- */
 function calInput(e){const c=calc(e),staff=e.staff.filter(r=>(r.n||'').trim());
@@ -677,7 +735,11 @@ function vSettings(){const s=S.settings;S.sopen=S.sopen||new Set();
  <div class="bar"><button class="btn sm" data-act="addteam" data-role="מנהל צוות">+ מנהל צוות</button><button class="btn sm" data-act="addteam" data-role="קבלן">+ קבלן</button></div>
  <h3>נוסח ההודעה</h3><div class="grid">${f('waOpen','שורת פתיחה','text','placeholder="שלום {שם},"')}${f('waClose','שורת סיום','text')}${ck('waRate','לכלול תמיד את התעריף לשעה למאבטח')}</div><p class="sub" style="margin:6px 0 0">{שם} מוחלף בשם הפרטי של מי שמקבל את ההודעה.</p>`)}
  ${sec('new','אירוע חדש',[s.defStart&&s.defEnd?`${s.defStart}–${s.defEnd}`:'',s.defStatus,s.defGender,s.defMgr?'עם מנהל צוות':'',s.defRadios?'עם מכשירי קשר':''].filter(Boolean).join(' · '),`<p class="sub" style="margin:0 0 10px">כל אירוע חדש נפתח עם הערכים האלה, ובאירוע עצמו אפשר לשנות.</p><div class="grid">${f('defStart','משעה','time')}${f('defEnd','עד שעה','time')}${sl('defStatus','סטטוס',STATUSES)}${sl('defGender','צוות',['גברים','נשים','מעורב'])}${ck('defMgr','מנהל צוות מטעם אפקס')}${ck('defRadios','מכשירי קשר ומשלוח')}</div>`)}
- ${sec('inv','חשבוניות',DOCS.includes(s.invType)?s.invType:DOCS[0],`<div class="grid">${sl('invType','סוג המסמך ברירת מחדל',DOCS)}<label class="f wide">קישור לחשבון שלך ביש חשבונית<input data-s="yeshUrl" type="url" inputmode="url" placeholder="${YESH}" value="${esc(s.yeshUrl)}"></label></div><p class="sub" style="margin:12px 0 10px">הכפתור "פתיחת יש חשבונית" באירוע פותח את הקישור הזה.</p><a class="btn sm" href="${esc(yeshLink())}" target="_blank" rel="noopener noreferrer">פתיחת יש חשבונית</a>`)}
+ ${sec('inv','חשבוניות',(DOCS.includes(s.invType)?s.invType:DOCS[0])+(yKeys()?' · הפקה ישירה מחוברת':''),`<div class="grid">${sl('invType','סוג המסמך ברירת מחדל',DOCS)}<label class="f wide">קישור לחשבון שלך ביש חשבונית<input data-s="yeshUrl" type="url" inputmode="url" placeholder="${YESH}" value="${esc(s.yeshUrl)}"></label></div><p class="sub" style="margin:12px 0 10px">הכפתור "פתיחת יש חשבונית" באירוע פותח את הקישור הזה.</p><a class="btn sm" href="${esc(yeshLink())}" target="_blank" rel="noopener noreferrer">פתיחת יש חשבונית</a>
+ <h3 style="margin:20px 0 4px">הפקה ישירה (API)</h3><p class="sub" style="margin:0 0 10px">מעתיקים את שני המפתחות מעמוד ה־API ביש חשבונית ומדביקים כאן. הם נשמרים רק בטלפון הזה, לא בענן, ולא נשלחים לאף אחד חוץ מיש חשבונית.</p>
+ <div class="grid"><label class="f">מפתח משתמש (userkey)<input id="yuk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="f">מפתח סודי (secret)<input id="ysec" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+ <div class="bar" style="margin:12px 0 0"><button class="btn pri sm" data-act="ykeysave">שמירה בטלפון</button><button class="btn sm" data-act="ykeyrm">הסרת המפתחות</button><a class="btn sm" href="${YAPIPAGE}" target="_blank" rel="noopener noreferrer">עמוד ה־API ביש חשבונית</a></div>
+ <p class="msg" id="ykst">${yKeys()?'<span class="pos">המפתחות שמורים בטלפון הזה. אפשר להפיק מסמכים מלשונית "חשבונית" באירוע.</span>':'עוד לא הוזנו מפתחות בטלפון הזה.'}</p>`)}
  ${sec('acct','חשבון וגיבוי',lb?`גיבוי אחרון: ${new Date(lb).toLocaleDateString('he-IL')}`:'עוד לא נשמר גיבוי לקובץ',`<div class="grid" style="margin-bottom:14px">${sl('backupDays','תזכורת לגיבוי במסך הבית',[['0','בלי תזכורת'],['7','כל שבוע'],['14','כל שבועיים'],['30','כל חודש']])}</div>${acctPanel()}`)}`}
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.sec){S.sopen=S.sopen||new Set();if(d.open)S.sopen.add(d.dataset.sec);else S.sopen.delete(d.dataset.sec)}},true);
 document.addEventListener('change',ev=>{const inp=ev.target;if(!inp||!inp.dataset||!inp.dataset.img||!inp.files||!inp.files[0])return;const k=inp.dataset.img,file=inp.files[0];inp.value='';
@@ -688,7 +750,7 @@ function markBackup(){S.settings.lastBackup=Date.now();saveSet();if(S.view==='ho
 function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX_FB&&APEX_FB.user?'מחובר בתור '+esc(APEX_FB.user.email)+'. ':''}הנתונים נשמרים בחשבון, וגם במכשיר כדי שהמערכת תיפתח מיד ותעבוד בלי אינטרנט.</p>
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button><button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-5</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-6</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -762,6 +824,8 @@ document.addEventListener('click',ev=>{
  if(a==='prole'){const pr=t.closest('[data-pid]'),p=pr&&S.people[pr.dataset.pid];if(!p)return;const R=pRoles(p).slice(),r=t.dataset.r,i=R.indexOf(r);if(i>=0){if(R.length===1){toast('צריך לפחות תפקיד אחד',1);return}R.splice(i,1)}else R.push(r);R.sort((x,y)=>PROLES.indexOf(x)-PROLES.indexOf(y));p.roles=R;p.role=R[0];savePerson(p);if(S.view==='settings')vSettings();else vPeople();return}
  if(a==='addperson'){const p={id:uid(),name:'',role:'מאבטח',roles:['מאבטח'],phone:'',note:''};S.people[p.id]=p;savePerson(p);vPeople();app.querySelector(`[data-pid="${p.id}"] input`)?.focus();return}
  if(a==='addteam'){const rr=t.dataset.role==='קבלן'?'קבלן':'מנהל צוות',p={id:uid(),name:'',role:rr,roles:[rr],phone:'',note:''};S.people[p.id]=p;savePerson(p);S.sopen.add('team');vSettings();app.querySelector(`[data-pid="${p.id}"] input`)?.focus();return}
+ if(a==='ykeysave'){const uk=($('#yuk')?.value||'').trim(),sc=($('#ysec')?.value||'').trim();if(!uk||!sc){toast('צריך למלא את שני המפתחות',1);return}localStorage.setItem(YKS,JSON.stringify({userkey:uk,secret:sc}));vSettings();toast('המפתחות נשמרו בטלפון');return}
+ if(a==='ykeyrm'){if(!yKeys()){toast('אין מפתחות שמורים');return}return confirmBox('להסיר את מפתחות יש חשבונית מהטלפון הזה?',()=>{localStorage.removeItem(YKS);vSettings();toast('המפתחות הוסרו')},null,'הסרה')}
  if(a==='imgrm'){S.settings[t.dataset.k]='';saveSet();vSettings();return}
  if(t.dataset.prm){const id=t.dataset.prm;confirmBox('למחוק את '+(S.people[id]?.name||'השורה')+' מהרשימה?',()=>{delete S.people[id];del('people/'+id);vPeople()});return}
  if(a==='export')return exportData();
@@ -789,6 +853,10 @@ document.addEventListener('click',ev=>{
  if(a==='pdfsave')return download(e,'pdf',1);
  if(a==='png')return download(e,'png');
  if(a==='copy')return copyText(qText(e),$('#qmsg'),$('#qtxt'),'הטקסט הועתק. אפשר להדביק בוואטסאפ.');
+ if(a==='yprev')return yPreview(e,t);
+ if(a==='ycancel'){S.yp=null;$('#yprev').innerHTML='';$('#ymsg').textContent='';return}
+ if(a==='yissue'){const m=$('#ymsg');if(!S.yp||S.yp.id!==e.id||S.yp.sig!==ySig(e)){$('#yprev').innerHTML='';m.textContent='הפרטים השתנו מאז התצוגה המקדימה, צריך תצוגה מקדימה חדשה.';return}const err=yCheck(e);if(err){m.innerHTML=`<span class="neg">${esc(err)}</span>`;return}
+  const amt=yCode(e)===6?ySum(e):calc(e).gross;return confirmBox(`להפיק ${e.inv.type} ל${e.client} על ${ils(amt)}? מסמך שהופק ביש חשבונית הוא סופי, ואי אפשר למחוק אותו.`,()=>yIssue(e),null,'הפקה')}
  if(a==='invcopy'){const c=calc(e);return copyText(invRows(e,c).map(([k,v])=>`${k}: ${v||'—'}`).join('\n'),$('#invmsg'),$('#invtxt'),'הפרטים הועתקו. פותחים את יש חשבונית ומדביקים.')}
 });
 function autoLinesWith(e,mgr){const s=e.staff;e.staff=mgr?[...s,{role:'מנהל צוות'}]:s.filter(r=>!isMgr(r));const L=autoLines(e);e.staff=s;return L}
