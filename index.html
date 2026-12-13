@@ -351,34 +351,58 @@ const saveSet=()=>put('settings/main',S.settings);
 const focusedIn=el=>el&&el.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 
 /* ---------- team access and the crew view ---------- */
-const TROLE={partner:'שותף · גישה מלאה',manager:'מנהל צוות · בלי כסף'};
+const TROLE={partner:'שותף · גישה מלאה',manager:'מנהל צוות · בלי כסף',contractor:'קבלן · רואה רק את התעריף שלו'};
+const VIEWER=()=>S.role==='manager'||S.role==='contractor';
 const CREWST=['סגור','בוצע','בוטל'];
 function crewOf(e){if(!e||e.saved===false||!CREWST.includes(e.status))return null;
  return{client:e.client||'',title:e.title||'',date:e.date||'',start:e.start||'',end:e.end||'',location:e.location||'',guards:N(e.guards),armed:N(e.armed),gender:e.gender||'',status:e.status,contact:e.contact||'',phone:e.phone||'',teamNotes:e.teamNotes||'',
   staff:(e.staff||[]).map(r=>({n:(r.n||'').trim(),role:r.role||'',src:r.src||'ישיר',ph:r.ph||''}))}}
 const crewT={};
-function crewSync(e){if(!db||S.role==='manager'||!S.crewOn||!e)return;const c=crewOf(e),id=e.id,old=S.crew[id];
+function crewSync(e){if(e)cxSync(e);if(!db||VIEWER()||!S.crewOn||!e)return;const c=crewOf(e),id=e.id,old=S.crew[id];
  if(!c)return crewDrop(id);
  if(old&&JSON.stringify(old)===JSON.stringify(c))return;S.crew[id]=c;clearTimeout(crewT[id]);crewT[id]=setTimeout(()=>db.doc('crew/'+id).set(c).catch(()=>{}),900)}
-function crewDrop(id){if(!db||S.role==='manager'||!S.crewOn||!S.crew[id])return;delete S.crew[id];clearTimeout(crewT[id]);db.doc('crew/'+id).delete().catch(()=>{})}
-function crewReconcile(){if(!S.crewOn)return;for(const e of Object.values(S.events))crewSync(e);for(const id of Object.keys(S.crew))if(!S.events[id])crewDrop(id)}
+function crewDrop(id){cxDropAll(id);if(!db||VIEWER()||!S.crewOn||!S.crew[id])return;delete S.crew[id];clearTimeout(crewT[id]);db.doc('crew/'+id).delete().catch(()=>{})}
+function crewReconcile(){cxReconcile();if(!S.crewOn)return;for(const e of Object.values(S.events))crewSync(e);for(const id of Object.keys(S.crew))if(!S.events[id])crewDrop(id)}
+/* contractor copies: one private folder per contractor, with only his own rows and rates */
+S.cx={};S.cxLive={};const cxT={};
+const cxMembers=()=>Object.entries((S.access&&S.access.team)||{}).filter(([,m])=>m.role==='contractor'&&m.pid);
+function cxOf(e,m){const c=crewOf(e),co=S.people[m.pid];if(!c||!co)return null;const nm=(co.name||'').trim();
+ const rows=(e.staff||[]).filter(r=>nm&&(r.src||'').trim()===nm);
+ const rg=rows.find(r=>!isArmed(r)&&!isMgr(r)&&N(r.r)),ra=rows.find(r=>isArmed(r)&&N(r.r));
+ const guard=rg?N(rg.r):N(co.cRate)||N(e.planPay)||0,armed=ra?N(ra.r):N(co.cRateArmed)||guard;
+ const{contact,phone,staff,client,...base}=c;
+ return{...base,company:nm,hours:r2(hours(e)),rate:{guard,armed},staff:rows.map(r=>({n:(r.n||'').trim(),role:r.role||'',ph:r.ph||'',h:N(r.h)||r2(hours(e)),r:N(r.r),t:N(r.t)})),total:r2(rows.reduce((t,r)=>t+N(r.t),0))}}
+function cxPut(em,id,d){S.cx[em]=S.cx[em]||{};const k=em+'|'+id;
+ if(!d){if(!S.cx[em][id])return;delete S.cx[em][id];clearTimeout(cxT[k]);db.doc('cx/'+em+'/ev/'+id).delete().catch(()=>{});return}
+ if(S.cx[em][id]&&JSON.stringify(S.cx[em][id])===JSON.stringify(d))return;S.cx[em][id]=d;clearTimeout(cxT[k]);cxT[k]=setTimeout(()=>db.doc('cx/'+em+'/ev/'+id).set(d).catch(()=>{}),900)}
+function cxSync(e){if(!db||VIEWER())return;for(const[em,m]of cxMembers())if(S.cxLive[em])cxPut(em,e.id,cxOf(e,m))}
+function cxDropAll(id){if(!db||VIEWER())return;for(const em of Object.keys(S.cxLive))if(S.cxLive[em])cxPut(em,id,null)}
+function cxReconcile(){if(!db||VIEWER()||!S.crewOn)return;const want=new Map(cxMembers());
+ for(const em of Object.keys(S.cxLive)){if(!S.cxLive[em])continue;const m=want.get(em);
+  for(const e of Object.values(S.events))cxPut(em,e.id,m?cxOf(e,m):null);
+  for(const id of Object.keys(S.cx[em]||{}))if(!m||!S.events[id])cxPut(em,id,null)}}
+const cxSubs={};
+function cxWatch(){if(!db||VIEWER())return;const ems=new Set([...cxMembers().map(([em])=>em),...Object.keys(S.cxLive)]);
+ for(const em of ems){if(cxSubs[em])continue;cxSubs[em]=1;
+  db.collection('cx/'+em+'/ev').onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!S.cxLive[em])return;const c={};for(const x of snap.docs)c[x.id]=x.data();S.cx[em]=c;if(!S.cxLive[em]){S.cxLive[em]=1;cxReconcile()}},()=>{})}
+ cxReconcile()}
 const crewNamed=c=>c.staff.filter(r=>r.role!=='מנהל צוות'&&r.n).length;
 const telL=ph=>{const d=String(ph||'').replace(/[^\d+]/g,'');return d?'tel:'+d:''};
-function crewCard(id,c){const d=pd(c.date),t=today(),miss=Math.max(0,c.guards-crewNamed(c));
+function crewCard(id,c){const d=pd(c.date),t=today(),miss=c.rate?0:Math.max(0,c.guards-crewNamed(c));
  return`<button class="ev${c.date===t?' today':''}${c.status==='בוטל'?' cx':''}" data-copen="${esc(id)}"><span class="dt">${d?`<b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small>`:'<small>אין<br>תאריך</small>'}</span>
- <span class="evm"><b>${esc(c.client||'אירוע')}</b><small>${esc([c.title,c.date?wday(c.date):'',c.start?c.start+'–'+c.end:'',c.location].filter(Boolean).join(' · '))}</small>
- <span class="chips">${c.status==='בוטל'?tag('בוטל'):''}${c.guards?`<span class="tag ${miss?'miss':'full'}">${miss?`חסרים ${miss} מתוך ${c.guards}`:`${c.guards} מאבטחים שובצו`}</span>`:''}${c.armed?`<span class="tag">${c.armed} חמושים</span>`:''}</span></span>
+ <span class="evm"><b>${esc(c.client||c.title||'אירוע')}</b><small>${esc([c.client?c.title:'',c.date?wday(c.date):'',c.start?c.start+'–'+c.end:'',c.location].filter(Boolean).join(' · '))}</small>
+ <span class="chips">${c.status==='בוטל'?tag('בוטל'):''}${c.guards&&!c.rate?`<span class="tag ${miss?'miss':'full'}">${miss?`חסרים ${miss} מתוך ${c.guards}`:`${c.guards} מאבטחים שובצו`}</span>`:''}${c.armed?`<span class="tag">${c.armed} חמושים</span>`:''}${c.rate?`<span class="tag">מאבטח ${fmt(c.rate.guard)} ₪ לשעה${c.armed?` · חמוש ${fmt(c.rate.armed)} ₪`:''}</span>`:''}${c.rate&&c.staff.length?`<span class="tag full">מהצוות שלך: ${c.staff.length}</span>`:''}</span></span>
  <span class="eva"><b class="num">${c.guards||'–'}</b><small>מאבטחים</small></span></button>`}
 function vCrew(){const t=today(),all=Object.entries(S.crew).sort((a,b)=>(a[1].date||'9').localeCompare(b[1].date||'9'));
  const up=all.filter(([,c])=>!c.date||c.date>=t),past=all.filter(([,c])=>c.date&&c.date<t).reverse();
- app.innerHTML=`<div class="phead"><h1>האירועים שלי</h1><span class="mut">${up.length} קרובים</span></div><p class="sub">${S.access&&S.access.team&&S.access.team[S.email]&&S.access.team[S.email].name?esc(S.access.team[S.email].name)+', ':''}כאן מופיעים האירועים הסגורים: מתי, איפה, כמה מאבטחים ומי משובץ. מתעדכן לבד.</p>
+ app.innerHTML=`<div class="phead"><h1>האירועים שלי</h1><span class="mut">${up.length} קרובים</span></div><p class="sub">${S.access&&S.access.team&&S.access.team[S.email]&&S.access.team[S.email].name?esc(S.access.team[S.email].name)+', ':''}${S.role==='contractor'?'כאן מופיעים האירועים: מתי, איפה, כמה מאבטחים צריך והתעריף לשעה. מתעדכן לבד.':'כאן מופיעים האירועים הסגורים: מתי, איפה, כמה מאבטחים ומי משובץ. מתעדכן לבד.'}</p>
  <div class="list">${up.map(([id,c])=>crewCard(id,c)).join('')||nothing('אין כרגע אירועים קרובים.')}</div>
  ${past.length?`<button class="btn sm" style="margin-top:16px" data-act="cpast">${S.cpast?'הסתרת אירועים שעברו':`אירועים שעברו (${past.length})`}</button>${S.cpast?`<div class="list" style="margin-top:10px">${past.map(([id,c])=>crewCard(id,c)).join('')}</div>`:''}`:''}`}
 function vCrewEv(){const c=S.crew[S.copen];if(!c){S.copen=null;return vCrew()}
  const H=hours(c),miss=Math.max(0,c.guards-crewNamed(c)),map=c.location?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.location):'';
  const who=r=>{const tl=telL(r.ph),w=waNum(r.ph);return`<div class="crow"><div><b>${esc(r.n||'עוד לא שובץ בשם')}</b><small>${esc([r.role,r.src&&r.src!=='ישיר'?'דרך '+r.src:''].filter(Boolean).join(' · '))}</small></div>${tl?`<span class="bar" style="margin:0"><a class="btn sm" href="${esc(tl)}">חיוג</a>${w?`<a class="btn sm" href="https://wa.me/${w}" target="_blank" rel="noopener noreferrer">וואטסאפ</a>`:''}</span>`:''}</div>`};
  const ctl=telL(c.phone),cw=waNum(c.phone);
- app.innerHTML=`<div class="etop"><button class="back" data-act="cback" aria-label="חזרה לאירועים"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="et"><h1>${esc(c.client||'אירוע')}${c.title?' · '+esc(c.title):''}</h1><p>${esc([c.date?wday(c.date)+', '+dmy(c.date):'',c.start?c.start+'–'+c.end:''].filter(Boolean).join(' · '))}</p></div>${tag(c.status)}</div>
+ app.innerHTML=`<div class="etop"><button class="back" data-act="cback" aria-label="חזרה לאירועים"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="et"><h1>${esc(c.client||c.title||'אירוע')}${c.client&&c.title?' · '+esc(c.title):''}</h1><p>${esc([c.date?wday(c.date)+', '+dmy(c.date):'',c.start?c.start+'–'+c.end:''].filter(Boolean).join(' · '))}</p></div>${tag(c.status)}</div>
  ${c.status==='בוטל'?'<div class="note"><p style="margin:0">האירוע בוטל. לא שולחים אליו צוות.</p></div>':''}
  <section class="panel"><h2>פרטים</h2><dl class="cdl">
  <dt>מתי</dt><dd>${esc(c.date?wday(c.date)+', '+dmy(c.date):'לא נקבע')}${c.start?` · ${esc(c.start)}–${esc(c.end)}${H?` (${hrs(H)})`:''}`:''}</dd>
@@ -386,11 +410,14 @@ function vCrewEv(){const c=S.crew[S.copen];if(!c){S.copen=null;return vCrew()}
  <dt>צוות</dt><dd>${c.guards} מאבטחים${c.armed?`, מתוכם ${c.armed} חמושים`:''}${c.gender?` · ${esc(c.gender)}`:''}</dd>
  ${c.contact||c.phone?`<dt>איש קשר באירוע</dt><dd>${esc(c.contact||'')}${ctl?` <a href="${esc(ctl)}">${esc(c.phone)}</a>`:''}${cw?` · <a href="https://wa.me/${cw}" target="_blank" rel="noopener noreferrer">וואטסאפ</a>`:''}</dd>`:''}
  </dl>${c.teamNotes?`<h3>הערות לצוות</h3><p style="white-space:pre-wrap;margin:0">${esc(c.teamNotes)}</p>`:''}</section>
- <section class="panel"><h2>שיבוץ <small class="mut">${miss?`חסרים ${miss} מתוך ${c.guards}`:`${c.guards} מתוך ${c.guards} שובצו`}</small></h2>
- <div class="crew">${c.staff.map(who).join('')||'<p class="empty">עוד אין שיבוץ.</p>'}</div></section>`}
+ ${c.rate?`<section class="panel"><h2>התשלום</h2><dl class="cdl"><dt>מאבטח</dt><dd>${fmt(c.rate.guard)} ₪ לשעה</dd>${c.armed?`<dt>חמוש</dt><dd>${fmt(c.rate.armed)} ₪ לשעה</dd>`:''}<dt>שעות</dt><dd>${c.hours?hrs(c.hours):'לא נקבע'}</dd>
+ ${c.staff.length?`<dt>מהצוות שלך</dt><dd>${c.staff.length} ${c.staff.length===1?'איש':'אנשים'}</dd><dt>סה״כ לתשלום</dt><dd><b>${fmt(c.total)} ₪</b></dd>`:''}</dl></section>
+ <section class="panel"><h2>הצוות שלך באירוע</h2><div class="crew">${c.staff.map(r=>`<div class="crow"><div><b>${esc(r.n||'עוד לא נקבע שם')}</b><small>${esc([r.role,r.h?hrs(r.h):'',r.t?fmt(r.t)+' ₪':''].filter(Boolean).join(' · '))}</small></div></div>`).join('')||'<p class="empty">עוד לא שובצו אנשים שלך באירוע הזה.</p>'}</div></section>`
+ :`<section class="panel"><h2>שיבוץ <small class="mut">${miss?`חסרים ${miss} מתוך ${c.guards}`:`${c.guards} מתוך ${c.guards} שובצו`}</small></h2>
+ <div class="crew">${c.staff.map(who).join('')||'<p class="empty">עוד אין שיבוץ.</p>'}</div></section>`}`}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-9</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-10</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast]');if(!b)return;ev.stopPropagation();
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
  if(b.dataset.act==='cback'){S.copen=null;render();return}
@@ -398,35 +425,39 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-
 
 /* users and permissions (owner only) */
 const emailOk=v=>/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(v);
-function saveAccess(){S.access.owner=S.email;S.access.v=1;put('settings/access',S.access,1)}
+function saveAccess(){S.access.owner=S.email;S.access.v=1;put('settings/access',S.access,1);setTimeout(cxWatch,50)}
 function usersPanel(){const a=S.access||{},tm=Object.entries(a.team||{}).sort((x,y)=>(x[1].role===y[1].role?0:x[1].role==='partner'?-1:1)||(x[1].name||'').localeCompare(y[1].name||''));
- return`<p class="sub" style="margin:0 0 10px">כל אחד נכנס עם חשבון ה־Google שלו. <b>שותף</b> רואה ועורך הכול, חוץ מהמסך הזה. <b>מנהל צוות</b> רואה רק אירועים בסטטוס סגור או בוצע (וגם בוטל): מתי, איפה, כמה מאבטחים, מי משובץ, טלפונים והערות לצוות. בלי מחירים, עלויות, רווח, תשלומים וחשבוניות. החסימה נעשית בשרת עצמו, לא רק במסך.</p>
- ${a.rulesV===2?'':`<div class="note"><p style="margin:0;flex:1 1 220px"><b>פעם אחת:</b> כדי שההרשאות יעבדו, מעדכנים את כללי האבטחה ב־Firebase. מעתיקים, מדביקים ולוחצים Publish.</p><span class="bar" style="margin:0"><button class="btn sm pri" data-act="rules">הצגת הכללים</button><button class="btn sm" data-act="urulesok">עדכנתי</button></span></div>`}
- <div class="rows">${tm.map(([em,m])=>`<div class="row urow" data-em="${esc(em)}"><div class="f"><span>${esc(m.name||'')}</span><b dir="ltr" style="text-align:start;word-break:break-all">${esc(em)}</b></div><label class="f">הרשאה<select data-act2="urole">${Object.entries(TROLE).map(([k,l])=>`<option value="${k}" ${k===m.role?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">טלפון להזמנה<input data-uph type="tel" value="${esc(m.phone||'')}"></label><span class="bar" style="margin:0"><button class="btn sm" data-act="uinv">שליחת הזמנה בוואטסאפ</button><button class="btn sm danger" data-act="urm">הסרה</button></span></div>`).join('')||'<p class="empty">עוד לא הוספת משתמשים.</p>'}</div>
- <h3>הוספת משתמש</h3><div class="grid"><label class="f">שם<input id="unm" autocomplete="off"></label><label class="f">כתובת Gmail<input id="uem" type="email" dir="ltr" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="f">טלפון (להזמנה בוואטסאפ)<input id="uph" type="tel"></label><label class="f">הרשאה<select id="url">${Object.entries(TROLE).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
+ return`<p class="sub" style="margin:0 0 10px">כל אחד נכנס עם חשבון ה־Google שלו. <b>שותף</b> רואה ועורך הכול, חוץ מהמסך הזה. <b>קבלן</b> רואה את האירועים, כמה מאבטחים צריך, התעריף שלו לשעה ואת האנשים שלו, בלי פרטי הלקוח, מחירים ורווח. <b>מנהל צוות</b> רואה רק אירועים בסטטוס סגור או בוצע (וגם בוטל): מתי, איפה, כמה מאבטחים, מי משובץ, טלפונים והערות לצוות. בלי מחירים, עלויות, רווח, תשלומים וחשבוניות. החסימה נעשית בשרת עצמו, לא רק במסך.</p>
+ ${a.rulesV>=3?'':`<div class="note"><p style="margin:0;flex:1 1 220px"><b>${a.rulesV===2?'עדכון לכללים:':'פעם אחת:'}</b> ${a.rulesV===2?'נוספה הרשאת קבלן. כדי שתעבוד,':'כדי שההרשאות יעבדו,'} מעדכנים את כללי האבטחה ב־Firebase. מעתיקים, מדביקים ולוחצים Publish.</p><span class="bar" style="margin:0"><button class="btn sm pri" data-act="rules">הצגת הכללים</button><button class="btn sm" data-act="urulesok">עדכנתי</button></span></div>`}
+ <div class="rows">${tm.map(([em,m])=>`<div class="row urow" data-em="${esc(em)}"><div class="f"><span>${esc(m.name||'')}</span><b dir="ltr" style="text-align:start;word-break:break-all">${esc(em)}</b></div><label class="f">הרשאה<select data-act2="urole">${Object.entries(TROLE).map(([k,l])=>`<option value="${k}" ${k===m.role?'selected':''}>${l}</option>`).join('')}</select></label>${m.role==='contractor'?`<label class="f">החברה<select data-act2="upid">${coOpts(m.pid)}</select></label>`:''}<label class="f">טלפון להזמנה<input data-uph type="tel" value="${esc(m.phone||'')}"></label><span class="bar" style="margin:0"><button class="btn sm" data-act="uinv">שליחת הזמנה בוואטסאפ</button><button class="btn sm danger" data-act="urm">הסרה</button></span></div>`).join('')||'<p class="empty">עוד לא הוספת משתמשים.</p>'}</div>
+ <h3>הוספת משתמש</h3><div class="grid"><label class="f">שם<input id="unm" autocomplete="off"></label><label class="f">כתובת Gmail<input id="uem" type="email" dir="ltr" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="f">טלפון (להזמנה בוואטסאפ)<input id="uph" type="tel"></label><label class="f">הרשאה<select id="url">${Object.entries(TROLE).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label><label class="f" id="upidw" hidden>איזו חברת קבלן<select id="upid">${coOpts('')}</select></label></div>
  <div class="bar"><button class="btn pri" data-act="uadd">הוספה</button></div><p class="msg" id="umsg"></p>`}
+const coOpts=sel=>{const cs=Object.values(S.people).filter(p=>hasR(p,'קבלן')&&(p.name||'').trim());return cs.length?cs.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">אין עדיין חברות קבלן בהגדרות</option>'};
+document.addEventListener('change',ev=>{if(ev.target.id==='url'){const w=$('#upidw');if(w)w.hidden=ev.target.value!=='contractor'}});
 function invText(m){return`שלום ${(m.name||'').split(' ')[0]||''},\nהוספתי אותך למערכת של APEX אבטחה.\nנכנסים מהקישור הזה עם חשבון ה־Google שלך (${m.email}):\n${window.APEX_FB&&APEX_FB.inviteLink?APEX_FB.inviteLink():location.href}\nאחרי הכניסה אפשר להוסיף למסך הבית מתפריט הדפדפן.`}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button[data-act]');if(!t||S.role!=='owner')return;const a=t.dataset.act;if(!['uadd','urm','uinv','urulesok'].includes(a))return;
  S.access=S.access||{team:{}};S.access.team=S.access.team||{};const row=t.closest('[data-em]'),em=row&&row.dataset.em;
  const redraw=()=>{S.sopen=S.sopen||new Set();S.sopen.add('users');vSettings()};
- if(a==='urulesok'){S.access.rulesV=2;saveAccess();redraw();toast('מעולה, ההרשאות פעילות');return}
+ if(a==='urulesok'){S.access.rulesV=3;saveAccess();redraw();toast('מעולה, ההרשאות פעילות');return}
  if(a==='uadd'){const nm=($('#unm').value||'').trim(),e=($('#uem').value||'').trim().toLowerCase(),ph=($('#uph').value||'').trim(),rl=$('#url').value,m=$('#umsg');
   if(!nm){m.textContent='צריך למלא שם.';m.className='msg neg';return}
   if(!emailOk(e)){m.textContent='כתובת המייל לא תקינה.';m.className='msg neg';return}
   if(e===S.email){m.textContent='זו הכתובת שלך, יש לך כבר גישה מלאה.';m.className='msg neg';return}
-  S.access.team[e]={name:nm,role:TROLE[rl]?rl:'manager',phone:ph,added:Date.now()};saveAccess();redraw();toast(nm+' נוסף. שלח לו הזמנה בוואטסאפ');return}
+  const pid=rl==='contractor'?($('#upid')&&$('#upid').value||''):'';if(rl==='contractor'&&!S.people[pid]){m.textContent='צריך לבחור חברת קבלן. מוסיפים אותה קודם במסך "מנהל צוות, קבלנים ווצאפ".';m.className='msg neg';return}
+  S.access.team[e]={name:nm,role:TROLE[rl]?rl:'manager',phone:ph,added:Date.now(),...(pid?{pid}:{})};saveAccess();redraw();toast(nm+' נוסף. שלח לו הזמנה בוואטסאפ');return}
  if(!em||!S.access.team[em])return;const m=S.access.team[em];
  if(a==='urm')return confirmBox(`להסיר את ${m.name||em}? הגישה שלו תיחסם מיד.`,()=>{delete S.access.team[em];saveAccess();redraw();toast('ההרשאה הוסרה')},null,'הסרה');
  if(a==='uinv'){const w=waNum(m.phone),txt=invText({...m,email:em});window.open((w?'https://wa.me/'+w:'https://wa.me/')+'?text='+encodeURIComponent(txt),'_blank','noopener')}});
 document.addEventListener('change',ev=>{const t=ev.target;if(S.role!=='owner'||!t.closest)return;const row=t.closest('.urow');if(!row)return;const m=S.access&&S.access.team&&S.access.team[row.dataset.em];if(!m)return;
- if(t.dataset.act2==='urole'&&TROLE[t.value]){m.role=t.value;saveAccess();toast('ההרשאה עודכנה')}
+ if(t.dataset.act2==='urole'&&TROLE[t.value]){if(t.value==='contractor'&&!S.people[m.pid]){const c=Object.values(S.people).find(p=>hasR(p,'קבלן')&&(p.name||'').trim());if(!c){t.value=m.role;toast('מוסיפים קודם חברת קבלן בהגדרות',1);return}m.pid=c.id}m.role=t.value;saveAccess();S.sopen.add('users');vSettings();toast('ההרשאה עודכנה')}
+ if(t.dataset.act2==='upid'&&S.people[t.value]){m.pid=t.value;saveAccess();toast('החברה עודכנה')}
  if(t.hasAttribute('data-uph')){m.phone=t.value.trim();saveAccess()}});
 
 /* ---------- views ---------- */
 function markNav(v){for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-current',String(b.dataset.v===v))}
 const MON=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
 function nav(v){if(S.view==='event'&&v!=='event'&&!S.leaving)return leaveGuard(()=>nav(v));S.view=v;if(v!=='event'){S.open=null;S.baseId=null}markNav(v==='event'?'events':v);render();scrollTo(0,0)}
-function render(){if(!S.ready)return;document.body.classList.toggle('mgr',S.role==='manager');if(S.role==='manager')return S.view==='settings'?vMgrSet():S.copen?vCrewEv():vCrew();({home:vHome,events:vEvents,people:vPeople,settings:vSettings,event:vEvent})[S.view]()}
+function render(){if(!S.ready)return;document.body.classList.toggle('mgr',VIEWER());if(VIEWER())return S.view==='settings'?vMgrSet():S.copen?vCrewEv():vCrew();({home:vHome,events:vEvents,people:vPeople,settings:vSettings,event:vEvent})[S.view]()}
 const evList=()=>Object.values(S.events).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
 function tag(s){return`<span class="tag t-${esc((s||'').split(' ')[0])}">${esc(s)}</span>`}
 function evName(e){return(e.client||'לקוח חדש')+(e.title?' · '+e.title:'')}
@@ -829,7 +860,7 @@ function markBackup(){S.settings.lastBackup=Date.now();saveSet();if(S.view==='ho
 function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX_FB&&APEX_FB.user?'מחובר בתור '+esc(APEX_FB.user.email)+'. ':''}הנתונים נשמרים בחשבון, וגם במכשיר כדי שהמערכת תיפתח מיד ותעבוד בלי אינטרנט.</p>
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-9</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.13-10</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -990,15 +1021,15 @@ function ready(){if(got.events&&got.people&&got.settings){setSave(onlineMsg());s
 const CSNAP='apex.crewsnap';
 function crewSnapSave(){clearTimeout(crewSnapSave.t);crewSnapSave.t=setTimeout(()=>{try{localStorage.setItem(CSNAP,JSON.stringify(S.crew))}catch(_){}},700)}
 let bootRole=null;try{const r=JSON.parse(localStorage.getItem('apex.role')||'null');bootRole=r&&r.role;if(r){S.role=r.role;S.email=r.email||''}}catch(_){}
-if(bootRole==='manager'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
+if(bootRole==='manager'||bootRole==='contractor'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
 else (()=>{try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(s&&s.events){for(const[k,v]of Object.entries(s.events))S.events[k]=fix({...v,id:k});for(const[k,v]of Object.entries(s.people||{}))S.people[k]=normP({id:k,name:'',role:'מאבטח',phone:'',note:'',...v});S.settings={...DEF,...(s.settings||{})};S.ready=true;setSave('מתחבר…');render()}}catch(_){}})();
 window.APEX_START=(d,info)=>{db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
- if(S.role==='manager'){S.events={};S.people={};
-  db.collection('crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));
+ if(S.role==='manager'||S.role==='contractor'){S.events={};S.people={};
+  db.collection(S.role==='contractor'?'cx/'+S.email+'/ev':'crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));
   db.doc('settings/access').onSnapshot(x=>{S.access=x.exists?x.data():null},()=>{});return}
  for(const p of Object.keys(pend))if(pend[p])flush(p);
- if(S.role==='owner')db.doc('settings/access').onSnapshot(x=>{if(pend['settings/access'])return;S.access=x.exists?x.data():null;if(S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
- let crewLive=0,evLive=0;const recon=()=>{if(crewLive&&evLive){S.crewOn=true;crewReconcile()}};
+ db.doc('settings/access').onSnapshot(x=>{if(pend['settings/access'])return;S.access=x.exists?x.data():null;if(S.crewOn)cxWatch();if(S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
+ let crewLive=0,evLive=0;const recon=()=>{if(crewLive&&evLive){S.crewOn=true;crewReconcile();cxWatch()}};
  db.collection('crew').onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!crewLive)return;const c={};for(const x of snap.docs)c[x.id]=x.data();S.crew=c;if(!crewLive){crewLive=1;recon()}},()=>{});
  db.collection('events').onSnapshot(snap=>{let ch=0;for(const d of snap.docs){const raw=d.data(),e=fix({...raw,id:d.id});if(pend['events/'+d.id]||busy['events/'+d.id]||(d.id===S.open&&focusedIn(app)))continue;if(JSON.stringify(e)!==JSON.stringify(S.events[d.id])){S.events[d.id]=e;ch=1}if(isLegacy(raw))saveEv(e)}
   const ids=new Set(snap.docs.map(d=>d.id));if(!snap.metadata||!snap.metadata.fromCache)for(const id of Object.keys(S.events))if(!ids.has(id)&&!pend['events/'+id]&&!busy['events/'+id]){delete S.events[id];ch=1}
