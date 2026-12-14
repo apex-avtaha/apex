@@ -51,12 +51,16 @@ service cloud.firestore {
     function accessPath() {
       return /databases/$(database)/documents/apex/main/settings/access;
     }
+    function me() {
+      return get(accessPath()).data.team[request.auth.token.email];
+    }
     function inTeam() {
       return signed() && exists(accessPath())
-        && request.auth.token.email in get(accessPath()).data.team;
+        && request.auth.token.email in get(accessPath()).data.team
+        && me().get('off', false) != true;
     }
     function teamRole() {
-      return get(accessPath()).data.team[request.auth.token.email].role;
+      return me().role;
     }
     function isPartner() { return inTeam() && teamRole() == 'partner'; }
     function isManager() { return inTeam() && teamRole() == 'manager'; }
@@ -80,12 +84,19 @@ service cloud.firestore {
     match /apex/main/members/{who} {
       allow read: if signed() && request.auth.token.email == who;
     }
+    match /apex/main/seen/{who} {
+      allow create, update: if inTeam() && request.auth.token.email == who
+        && request.resource.data.keys().hasOnly(['at','ver','dev'])
+        && request.resource.data.at is int
+        && request.resource.data.ver is string && request.resource.data.ver.size() <= 40
+        && request.resource.data.dev is string && request.resource.data.dev.size() <= 80;
+    }
     match /apex/main/crew/{id} {
       allow read: if isManager() || isPartner();
       allow write: if isPartner();
     }
     match /apex/main/inbox/{id} {
-      allow create: if isManager()
+      allow create: if isManager() && me().get('noAdd', false) != true
         && request.resource.data.by == request.auth.token.email
         && request.resource.data.keys().hasOnly(['by','name','at','client','title','date','start','end','location','guards','armed','gender','contact','phone','notes'])
         && request.resource.data.client is string && request.resource.data.client.size() <= 200
@@ -104,7 +115,7 @@ service cloud.firestore {
       allow read, write: if isPartner();
     }
   }
-}`}function WR(r){let e,t;try{e=dh(r),t=Yh(e)}catch{return bC("\u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DC\u05D0 \u05EA\u05E7\u05D9\u05E0\u05D5\u05EA. \u05DE\u05D3\u05D1\u05D9\u05E7\u05D9\u05DD \u05D0\u05D5\u05EA\u05DF \u05E9\u05D5\u05D1.")}let n=mC(e,{localCache:HI({tabManager:qI()})}),s=F=>["apex","main",...F.split("/")],i=!1,a=null,o=(F,x)=>{F&&F.code==="permission-denied"&&!i&&(i=!0,a==="owner"?b(!0):B((t.currentUser&&t.currentUser.email||"").toLowerCase(),a)),x&&x(F)};async function u(F){let x=(F.email||"").toLowerCase();try{let G=await IC(Ar(n,"apex","main","settings","access")),K=G.exists()?G.data():null;if(!K||!K.owner||String(K.owner).toLowerCase()===x)return{role:"owner",email:x,access:K};let Z=K.team&&K.team[x];return{role:Z&&(Z.role==="partner"||Z.role==="manager"||Z.role==="contractor")?Z.role:null,email:x,access:K}}catch(G){let K=null;try{K=JSON.parse(localStorage.getItem(mB)||"null")}catch{}if(G&&G.code==="permission-denied")try{let Z=await IC(Ar(n,"apex","main","members",x));if(Z.exists()){let re=Z.data()||{};if(re.role==="manager"||re.role==="contractor"||re.role==="partner")return{role:re.role,email:x,access:{team:{[x]:re}}}}}catch{}return G&&G.code==="permission-denied"?{role:K&&K.email===x&&K.role==="owner"?"denied-owner":null,email:x}:{role:K&&K.email===x?K.role:"owner",email:x,offline:!0}}}async function l(){for(let F of[zI,WI,mB])try{localStorage.removeItem(F)}catch{}try{await gB(n),await pB(n)}catch{}}function B(F,x){l();let G=EB(`<h1>${x?"\u05D4\u05D2\u05D9\u05E9\u05D4 \u05E9\u05DC\u05DA \u05D4\u05D5\u05E1\u05E8\u05D4 \u05D0\u05D5 \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC\u05D4":"\u05D0\u05D9\u05DF \u05DC\u05DA \u05E2\u05D3\u05D9\u05D9\u05DF \u05D2\u05D9\u05E9\u05D4"}</h1>
+}`}function WR(r){let e,t;try{e=dh(r),t=Yh(e)}catch{return bC("\u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DC\u05D0 \u05EA\u05E7\u05D9\u05E0\u05D5\u05EA. \u05DE\u05D3\u05D1\u05D9\u05E7\u05D9\u05DD \u05D0\u05D5\u05EA\u05DF \u05E9\u05D5\u05D1.")}let n=mC(e,{localCache:HI({tabManager:qI()})}),s=F=>["apex","main",...F.split("/")],i=!1,a=null,o=(F,x)=>{F&&F.code==="permission-denied"&&!i&&(i=!0,a==="owner"?b(!0):B((t.currentUser&&t.currentUser.email||"").toLowerCase(),a)),x&&x(F)};async function u(F){let x=(F.email||"").toLowerCase();try{let G=await IC(Ar(n,"apex","main","settings","access")),K=G.exists()?G.data():null;if(!K||!K.owner||String(K.owner).toLowerCase()===x)return{role:"owner",email:x,access:K};let Z=K.team&&K.team[x];return{role:Z&&!Z.off&&(Z.role==="partner"||Z.role==="manager"||Z.role==="contractor")?Z.role:null,email:x,access:K}}catch(G){let K=null;try{K=JSON.parse(localStorage.getItem(mB)||"null")}catch{}if(G&&G.code==="permission-denied")try{let Z=await IC(Ar(n,"apex","main","members",x));if(Z.exists()){let re=Z.data()||{};if(!re.off&&(re.role==="manager"||re.role==="contractor"||re.role==="partner"))return{role:re.role,email:x,access:{team:{[x]:re}}}}}catch{}return G&&G.code==="permission-denied"?{role:K&&K.email===x&&K.role==="owner"?"denied-owner":null,email:x}:{role:K&&K.email===x?K.role:"owner",email:x,offline:!0}}}async function l(){for(let F of[zI,WI,mB])try{localStorage.removeItem(F)}catch{}try{await gB(n),await pB(n)}catch{}}function B(F,x){l();let G=EB(`<h1>${x?"\u05D4\u05D2\u05D9\u05E9\u05D4 \u05E9\u05DC\u05DA \u05D4\u05D5\u05E1\u05E8\u05D4, \u05D4\u05D5\u05E9\u05D4\u05EA\u05D4 \u05D0\u05D5 \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC\u05D4":"\u05D0\u05D9\u05DF \u05DC\u05DA \u05E2\u05D3\u05D9\u05D9\u05DF \u05D2\u05D9\u05E9\u05D4 \u05D0\u05D5 \u05E9\u05D4\u05D9\u05D0 \u05D4\u05D5\u05E9\u05D4\u05EA\u05D4"}</h1>
   <p>\u05E0\u05DB\u05E0\u05E1\u05EA \u05D1\u05EA\u05D5\u05E8 <b dir="ltr">${ac(F)}</b>. \u05DB\u05D3\u05D9 \u05DC\u05E7\u05D1\u05DC \u05D2\u05D9\u05E9\u05D4, \u05DE\u05E0\u05D4\u05DC \u05D4\u05DE\u05E2\u05E8\u05DB\u05EA \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D4\u05D6\u05D5 \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA, \u05D1\u05DE\u05E1\u05DA "\u05DE\u05E9\u05EA\u05DE\u05E9\u05D9\u05DD \u05D5\u05D4\u05E8\u05E9\u05D0\u05D5\u05EA", \u05D5\u05DC\u05E2\u05D3\u05DB\u05DF \u05D0\u05EA \u05DB\u05DC\u05DC\u05D9 \u05D4\u05D0\u05D1\u05D8\u05D7\u05D4.</p>
   <div class="gbar"><button class="btn pri" id="gretry">\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1</button><button class="glink" id="gout">\u05DB\u05E0\u05D9\u05E1\u05D4 \u05E2\u05DD \u05D7\u05E9\u05D1\u05D5\u05DF \u05D0\u05D7\u05E8</button></div>`);G.querySelector("#gretry").onclick=()=>location.reload(),G.querySelector("#gout").onclick=()=>window.APEX_FB.signOut()}let f={collection:F=>({onSnapshot:(x,G)=>ic(ec(n,...s(F)),{includeMetadataChanges:!0},K=>x({docs:K.docs.map(Z=>({id:Z.id,data:()=>Z.data()})),metadata:{fromCache:K.metadata.fromCache}}),K=>o(K,G))}),qcol:F=>({onSnapshot:(x,G)=>ic(ec(n,...s(F)),{includeMetadataChanges:!0},K=>x({docs:K.docs.map(Z=>({id:Z.id,data:()=>Z.data()})),metadata:{fromCache:K.metadata.fromCache}}),K=>G&&G(K))}),mine:(F,x,G)=>({onSnapshot:(K,Z)=>ic(MI(ec(n,...s(F)),GI(x,"==",G)),{includeMetadataChanges:!0},re=>K({docs:re.docs.map(I=>({id:I.id,data:()=>I.data()})),metadata:{fromCache:re.metadata.fromCache}}),re=>Z&&Z(re))}),send:(F,x)=>TC(Ar(n,...s(F)),x),doc:F=>({set:x=>{let G=TC(Ar(n,...s(F)),x);return G.catch(K=>o(K)),navigator.onLine?G:Promise.resolve()},delete:()=>{let x=jI(Ar(n,...s(F)));return x.catch(G=>o(G)),navigator.onLine?x:Promise.resolve()},onSnapshot:(x,G)=>ic(Ar(n,...s(F)),K=>x({exists:K.exists(),data:()=>K.data()}),K=>o(K,G))})},C=new Gr;C.setCustomParameters({prompt:"select_account"});let _=F=>{let x=F&&F.code||"";return x==="auth/unauthorized-domain"?`\u05E6\u05E8\u05D9\u05DA \u05DC\u05D0\u05E9\u05E8 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA ${location.hostname} \u05D1\u05BEFirebase: Authentication, \u05D5\u05D0\u05D6 Settings, \u05D5\u05D0\u05D6 Authorized domains.`:x==="auth/operation-not-allowed"?"\u05D4\u05DB\u05E0\u05D9\u05E1\u05D4 \u05E2\u05DD Google \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05DE\u05D5\u05E4\u05E2\u05DC\u05EA \u05D1\u05BEFirebase: Authentication, \u05D5\u05D0\u05D6 Sign-in method, \u05D5\u05D0\u05D6 Google.":x==="auth/network-request-failed"?"\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8. \u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1 \u05DB\u05E9\u05D9\u05E9 \u05E7\u05DC\u05D9\u05D8\u05D4.":x==="auth/popup-closed-by-user"||x==="auth/cancelled-popup-request"?"":x==="auth/invalid-api-key"||x==="auth/api-key-not-valid.-please-pass-a-valid-api-key."?'\u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05E9\u05DC Firebase \u05DC\u05D0 \u05EA\u05E7\u05D9\u05E0\u05D5\u05EA. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA" \u05D5\u05DE\u05D3\u05D1\u05D9\u05E7\u05D9\u05DD \u05D0\u05D5\u05EA\u05DF \u05E9\u05D5\u05D1.':"\u05D4\u05DB\u05E0\u05D9\u05E1\u05D4 \u05DC\u05D0 \u05D4\u05E6\u05DC\u05D9\u05D7\u05D4. \u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1 \u05D1\u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2."};function p(F){let x=EB(`<h1>\u05DB\u05E0\u05D9\u05E1\u05D4 \u05DC\u05DE\u05E2\u05E8\u05DB\u05EA</h1><p>\u05E0\u05DB\u05E0\u05E1\u05D9\u05DD \u05E2\u05DD \u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05BEGoogle \u05E9\u05DC\u05DA. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05E4\u05E2\u05DD \u05D4\u05E8\u05D0\u05E9\u05D5\u05E0\u05D4 \u05D4\u05DE\u05E2\u05E8\u05DB\u05EA \u05D6\u05D5\u05DB\u05E8\u05EA \u05D0\u05D5\u05EA\u05DA.</p>
   <button class="btn pri gbtn" id="gin">\u05DB\u05E0\u05D9\u05E1\u05D4 \u05E2\u05DD Google</button><p class="gerr" role="alert">${ac(F||"")}</p>
