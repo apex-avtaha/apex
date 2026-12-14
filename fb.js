@@ -75,6 +75,9 @@ service cloud.firestore {
     match /apex/main/people/{id} {
       allow read, write: if isPartner();
     }
+    match /apex/main/clients/{id} {
+      allow read, write: if isPartner();
+    }
     match /apex/main/settings/main {
       allow read, write: if isPartner();
     }
