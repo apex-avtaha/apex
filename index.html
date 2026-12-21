@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-ZM4C56ti3RZEyrJij7Rk4mdnaLllq4OLqkYlXfjrQ+g=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-rOOV38MalUo8ElJhTR5RaTVSoLlVFbiTypDRLA6Qbmw=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -260,6 +260,16 @@ body.mgr .tabbar{display:none}body.mgr main{padding-bottom:calc(24px + env(safe-
 .gav.big{width:96px;height:96px;font-size:34px}
 .gph{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 .dlg>div.gdlg{max-height:88vh;overflow:auto;max-width:560px}
+.gcard .gstrip{grid-column:1/-1}
+.gstrip{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+.gthb{flex:none;padding:0;border:1px solid var(--line);border-radius:10px;background:#111;width:84px;height:120px;cursor:pointer;overflow:hidden}.gthb img{width:100%;height:100%;object-fit:contain;display:block}
+.gthw{position:relative;flex:none}.gthx{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer}
+.gavb{padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
+.gphs{margin:0 0 14px;display:grid;gap:4px}.gphs small{color:var(--muted,#777)}
+.gview{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column;color:#fff}
+.gvtop{display:flex;gap:12px;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}.gvtop b{flex:1}
+.gvimg{flex:1;min-height:0;display:grid;place-items:center;padding:6px}.gvimg img{max-width:100%;max-height:100%;object-fit:contain}
+.gvn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:34px;cursor:pointer}.gvp{right:8px}.gvnx{left:8px}
 .gmini{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:8px 0 0;border-top:1px dashed var(--line);font-size:14px}.gmini .gav{width:36px;height:36px;font-size:15px}.gmini span{flex:1;min-width:0}
 @media(max-width:420px){.gcard{grid-template-columns:44px minmax(0,1fr)}.gcard .ga{grid-column:1/-1;justify-content:flex-start}.gav{width:44px;height:44px}.gcard.pick{grid-template-columns:44px minmax(0,1fr) 28px}}
 .lklist{margin:0;padding:0 18px 0 0;display:grid;gap:10px;max-height:50vh;overflow:auto}
@@ -512,7 +522,7 @@ function inboxImport(docs){for(const x of docs){const id=x.id,d=x.data()||{};
   setTimeout(()=>db.doc('inbox/'+id).delete().catch(()=>{}),2500)}}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.21-1</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.22-1</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast],[data-cfilt]');if(!b)return;ev.stopPropagation();
  if(b.dataset.cfilt!==undefined){S.cfilt=b.dataset.cfilt;render();return}
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
@@ -532,7 +542,7 @@ function syncMembers(){if(!db||S.role!=='owner'||!S.access)return;const tm=S.acc
  for(const em of S.access.gone||[])if(!tm[em])db.doc('members/'+em).delete().catch(()=>{})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<2)return'עכשיו';if(m<60)return`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?'לפני שעה':`לפני ${h} שעות`;const d=Math.round(h/24);return d===1?'אתמול':`לפני ${d} ימים`};
 const dtS=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.21-1')return['גרסה ישנה','wait'];return['פעיל','ok']}
+function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.22-1')return['גרסה ישנה','wait'];return['פעיל','ok']}
 const UFILT=[['','הכל'],['partner','שותפים'],['manager','מנהלי צוות'],['contractor','קבלנים'],['off','מושהים'],['wait','לא נכנסו / גרסה ישנה']];
 const uShow=(em,m)=>{const f=S.uf||'',q=(S.uq||'').trim().toLowerCase(),st=uState(em,m)[1];
  if(f==='off'&&!m.off)return false;if(f==='wait'&&st!=='wait')return false;if(f&&f!=='off'&&f!=='wait'&&m.role!==f)return false;
@@ -549,11 +559,11 @@ function uCard(em,m){const[stL,stC]=uState(em,m),s=S.seen&&S.seen[em],op=S.uopen
   <label class="f wide">הערה פנימית (רק אתה רואה)<input data-uf="note" value="${esc(m.note||'')}" autocomplete="off"></label></div>
   <div class="utog"><label class="inl"><input type="checkbox" data-uf="on" ${m.off?'':'checked'}> <span><b>גישה פעילה</b><small>כיבוי משהה את הגישה מיד, בלי למחוק. אפשר להפעיל שוב בכל רגע.</small></span></label>
   ${m.role==='manager'?`<label class="inl"><input type="checkbox" data-uf="canadd" ${m.noAdd?'':'checked'}> <span><b>יכול להוסיף אירועים</b><small>אירוע שהוא מוסיף מגיע אליך בסטטוס פנייה, ואתה מתמחר ומאשר.</small></span></label>`:''}</div>
-  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.21-1'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
+  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.22-1'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
   <div class="bar" style="margin:0"><button class="btn sm pri" data-act="uinv">הזמנה בוואטסאפ</button><button class="btn sm" data-act="ucopy">העתקת ההזמנה</button><button class="btn sm" data-act="umail">הזמנה במייל</button><button class="btn sm danger" data-act="urm">הסרה</button></div></div>`:''}</div>`}
 function usersPanel(){const a=S.access||{},all=Object.entries(a.team||{}).sort((x,y)=>(!!x[1].off-!!y[1].off)||(['partner','manager','contractor'].indexOf(x[1].role)-['partner','manager','contractor'].indexOf(y[1].role))||(x[1].name||'').localeCompare(y[1].name||''));
  const cnt=r=>all.filter(([,m])=>m.role===r&&!m.off).length,off=all.filter(([,m])=>m.off).length,wait=all.filter(([em,m])=>uState(em,m)[1]==='wait').length;
- return`${a.rulesV>=7?'':`<div class="note"><p style="margin:0;flex:1 1 220px"><b>${a.rulesV>=2?'עדכון לכללים:':'פעם אחת:'}</b> ${a.rulesV>=2?'מאגר מאבטחים לקבלנים, חיזוק אבטחה, השהיית משתמשים, הרשאה להוספת אירועים ומעקב כניסות. כדי שיעבדו,':'כדי שההרשאות יעבדו,'} מעדכנים את כללי האבטחה ב־Firebase. מעתיקים, מדביקים ולוחצים Publish.</p><span class="bar" style="margin:0"><button class="btn sm pri" data-act="rules">הצגת הכללים</button><button class="btn sm" data-act="urulesok">עדכנתי</button></span></div>`}
+ return`${a.rulesV>=8?'':`<div class="note"><p style="margin:0;flex:1 1 220px"><b>${a.rulesV>=2?'עדכון לכללים:':'פעם אחת:'}</b> ${a.rulesV>=2?'מאגר מאבטחים לקבלנים, חיזוק אבטחה, השהיית משתמשים, הרשאה להוספת אירועים ומעקב כניסות. כדי שיעבדו,':'כדי שההרשאות יעבדו,'} מעדכנים את כללי האבטחה ב־Firebase. מעתיקים, מדביקים ולוחצים Publish.</p><span class="bar" style="margin:0"><button class="btn sm pri" data-act="rules">הצגת הכללים</button><button class="btn sm" data-act="urulesok">עדכנתי</button></span></div>`}
  <div class="utiles"><div><span>משתמשים</span><b>${all.length}</b></div><div><span>שותפים</span><b>${cnt('partner')}</b></div><div><span>מנהלי צוות</span><b>${cnt('manager')}</b></div><div><span>קבלנים</span><b>${cnt('contractor')}</b></div><div class="${off?'hot':''}"><span>מושהים</span><b>${off}</b></div><div class="${wait?'hot':''}"><span>לא נכנסו / גרסה ישנה</span><b>${wait}</b></div></div>
  ${all.length?`<input id="uq" type="search" class="usearch" placeholder="חיפוש לפי שם, מייל, טלפון או חברה" value="${esc(S.uq||'')}" autocomplete="off"><div class="segs" role="group" aria-label="סינון משתמשים">${UFILT.map(([k,l])=>`<button class="seg" data-act="ufilt" data-f="${k}" aria-pressed="${(S.uf||'')===k}">${l}</button>`).join('')}</div>`:''}
  <div class="rows" id="ulist">${all.map(([em,m])=>uCard(em,m)).join('')||'<p class="empty">עוד לא הוספת משתמשים.</p>'}</div><p class="empty" id="unone" ${all.length&&!all.some(([em,m])=>uShow(em,m))?'':'hidden'}>אין משתמשים שמתאימים לחיפוש.</p>
@@ -569,7 +579,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button[data-ac
  S.access=S.access||{team:{}};S.access.team=S.access.team||{};const row=t.closest('[data-em]'),em=row&&row.dataset.em;
  const redraw=()=>{S.sopen=S.sopen||new Set();S.sopen.add('users');const y=scrollY;vSettings();scrollTo(0,y)};
  if(a==='ufilt'){S.uf=t.dataset.f||'';redraw();return}
- if(a==='urulesok'){S.access.rulesV=7;ulog('כללי האבטחה עודכנו');saveAccess();redraw();toast('מעולה, ההרשאות פעילות');return}
+ if(a==='urulesok'){S.access.rulesV=8;ulog('כללי האבטחה עודכנו');saveAccess();redraw();toast('מעולה, ההרשאות פעילות');return}
  if(a==='uadd'){const nm=($('#unm').value||'').trim(),e=($('#uem').value||'').trim().toLowerCase(),ph=($('#uph').value||'').trim(),rl=$('#url').value,m=$('#umsg');
   if(!nm){m.textContent='צריך למלא שם.';m.className='msg neg';return}
   if(!emailOk(e)){m.textContent='כתובת המייל לא תקינה.';m.className='msg neg';return}
@@ -743,29 +753,73 @@ function gMerge(){if(VIEWER()||!S.live)return;let later=0;
     r.src=co;r.n=(g.name||'').trim();r.ph=g.phone||'';r.h=N(x.h)||H;r.gp=N(x.pay)||'';r.t=r.r===''?'':r2(N(r.h)*N(r.r))}}
   if(JSON.stringify(e.staff)!==before){saveEv(e);if(clean)S.base=evSnap(e)}}
  if(later)gMergeSoon()}
-/* photo: shrink on the phone before it is saved */
-function gPhoto(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const z=Math.min(1,360/im.naturalWidth,360/im.naturalHeight),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*z));cv.height=Math.max(1,Math.round(im.naturalHeight*z));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);let q=0.8,d=cv.toDataURL('image/jpeg',q);while(d.length>110000&&q>0.35){q-=0.1;d=cv.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);bad()};im.src=u})}
-const gAv=(g,big)=>g&&/^data:image\/(jpeg|png|webp);base64,/.test(g.photo||'')?`<img class="gav${big?' big':''}" src="${esc(g.photo)}" alt="">`:`<span class="gav${big?' big':''}">${esc(((g&&g.name)||'?').trim().charAt(0)||'?')}</span>`;
+/* photo: any picture or file; HEIC photos and PDF pages are converted in a sandboxed frame that cannot reach the app */
+function gImg(src,revoke){return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{if(revoke)URL.revokeObjectURL(src);ok(im)};im.onerror=()=>{if(revoke)URL.revokeObjectURL(src);bad(new Error('decode'))};im.src=src})}
+function gFit(im,side,max){const z=Math.min(1,side/im.naturalWidth,side/im.naturalHeight),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*z));cv.height=Math.max(1,Math.round(im.naturalHeight*z));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
+ let q=0.85,d=cv.toDataURL('image/jpeg',q);while(d.length>max&&q>0.3){q-=0.1;d=cv.toDataURL('image/jpeg',q)}return{d,w:cv.width,h:cv.height}}
+const convQ={};let convP=null;
+function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.22-1';
+ const t=setTimeout(()=>{convP=null;f.remove();bad(new Error('timeout'))},30000);
+ addEventListener('message',ev=>{if(ev.source!==f.contentWindow)return;const d=ev.data||{};if(d.ready){clearTimeout(t);ok(f);return}const q=convQ[d.id];if(!q)return;delete convQ[d.id];if(d.ok&&typeof d.url==='string'&&/^data:image\/jpeg;base64,/.test(d.url))q[0](d.url);else q[1](new Error('conv'))});
+ document.body.append(f)});return convP}
+/* one file -> a full-size photo (whole body, not cropped) and a small preview */
+async function gPhoto(file,face){const nm=(file.name||'').toLowerCase(),ty=(file.type||'').toLowerCase(),isPdf=ty==='application/pdf'||/\.pdf$/.test(nm);let im=null;
+ if(!isPdf){try{im=await gImg(URL.createObjectURL(file),true)}catch(_){}}
+ if(!im){if(file.size>40e6)throw new Error('big');const f=await conv(),buf=await file.arrayBuffer(),id=uid();
+  const url=await new Promise((ok,bad)=>{convQ[id]=[ok,bad];setTimeout(()=>{if(convQ[id]){delete convQ[id];bad(new Error('timeout'))}},90000);f.contentWindow.postMessage({id,kind:isPdf?'pdf':'heic',buf},'*',[buf])});im=await gImg(url)}
+ if(face)return{face:gFit(im,480,70000).d};const full=gFit(im,1600,700000),th=gFit(im,320,30000);return{id:uid(),full:full.d,t:th.d,w:full.w,h:full.h}}
+const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u);
+const gPics=g=>Array.isArray(g&&g.photos)?g.photos.filter(p=>p&&okImg(p.t)).slice(0,10):[];
+const gFace=g=>g&&okImg(g.face)?g.face:g&&okImg(g.photo)?g.photo:'';
+const gAv=(g,big)=>{const f=gFace(g);return f?`<img class="gav${big?' big':''}" src="${esc(f)}" alt="">`:`<span class="gav${big?' big':''}">${esc(((g&&g.name)||'?').trim().charAt(0)||'?')}</span>`};
 const gFacts=g=>[g.city?esc(g.city):'',g.car==='כן'?'יש רכב':g.car==='לא'?'בלי רכב':'',N(g.height)?fmt(N(g.height))+' ס״מ':''].filter(Boolean).join(' · ');
+const gStrip=(who,id,g)=>{const P=gPics(g);return P.length?`<div class="gstrip">${P.map((p,i)=>`<button class="gthb" data-g="view" data-who="${esc(who)}" data-gid="${esc(id)}" data-i="${i}" aria-label="הצגת תמונה ${i+1} בגודל מלא"><img src="${esc(p.t)}" alt=""></button>`).join('')}</div>`:''};
 function gCard(who,id,g,tail,att){const tl=telL(g.phone),w=waNum(g.phone);
- return`<div class="gcard"${att||''}>${gAv(g)}<div class="gm"><b>${esc(g.name||'בלי שם')}</b>${!VIEWER()&&who!=='apex'?`<small>דרך ${esc(gCo(who))}</small>`:''}<small>${gFacts(g)||'&nbsp;'}</small>${g.phone?`<small dir="ltr" style="text-align:right">${esc(g.phone)}</small>`:''}</div>
- <div class="ga">${tl?`<a class="btn sm" href="${esc(tl)}">חיוג</a>`:''}${w?`<a class="btn sm" href="https://wa.me/${w}" target="_blank" rel="noopener noreferrer">וואטסאפ</a>`:''}<button class="btn sm" data-g="edit" data-who="${esc(who)}" data-gid="${esc(id)}">כרטיס</button></div>${tail||''}</div>`}
+ const f=gFace(g);return`<div class="gcard"${att||''}>${f?`<button class="gavb" data-g="face" data-who="${esc(who)}" data-gid="${esc(id)}" aria-label="תמונת הפנים בגודל מלא">${gAv(g)}</button>`:gAv(g)}<div class="gm"><b>${esc(g.name||'בלי שם')}</b>${!VIEWER()&&who!=='apex'?`<small>דרך ${esc(gCo(who))}</small>`:''}<small>${gFacts(g)||'&nbsp;'}</small>${g.phone?`<small dir="ltr" style="text-align:right">${esc(g.phone)}</small>`:''}</div>
+ <div class="ga">${tl?`<a class="btn sm" href="${esc(tl)}">חיוג</a>`:''}${w?`<a class="btn sm" href="https://wa.me/${w}" target="_blank" rel="noopener noreferrer">וואטסאפ</a>`:''}<button class="btn sm" data-g="edit" data-who="${esc(who)}" data-gid="${esc(id)}">כרטיס</button></div>${gStrip(who,id,g)}${tail||''}</div>`}
+/* full-size photos: kept one per document, loaded only when opened */
+const gFullC={};
+function gFull(who,pid){const k=who+'/'+pid;if(gFullC[k])return Promise.resolve(gFullC[k]);if(!db||!pid)return Promise.resolve(null);
+ const path='pool/'+who+'/ph/'+pid;const got=d=>{const u=d&&d.d;if(okImg(u))gFullC[k]=u;return okImg(u)?u:null};
+ if(db.get)return db.get(path).then(got).catch(()=>null);
+ return new Promise(ok=>{let un=null;un=db.doc(path).onSnapshot(s=>{ok(got(s.exists?s.data():null));if(typeof un==='function')un()},()=>ok(null))})}
+function gView(who,g,i,local){const P=local||gPics(g);if(!P.length)return;let k=Math.max(0,Math.min(i,P.length-1));const d=document.createElement('div');d.className='gview';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','תמונות של '+(g.name||'המאבטח'));
+ const show=()=>{const p=P[k];d.innerHTML=`<div class="gvtop"><b>${esc(g.name||'')}</b>${N(g.height)?`<span>${fmt(N(g.height))} ס״מ</span>`:''}<span>${k+1} / ${P.length}</span><button class="btn sm" data-x>סגירה</button></div><div class="gvimg"><img src="${esc(p.full||gFullC[who+'/'+p.id]||p.t)}" alt="תמונה ${k+1} של ${esc(g.name||'המאבטח')}"></div>${P.length>1?'<button class="gvn gvp" data-p aria-label="התמונה הקודמת">›</button><button class="gvn gvnx" data-n aria-label="התמונה הבאה">‹</button>':''}`;
+  d.querySelector('[data-x]').onclick=close;const pv=d.querySelector('[data-p]'),nx=d.querySelector('[data-n]');if(pv)pv.onclick=()=>{k=(k-1+P.length)%P.length;show()};if(nx)nx.onclick=()=>{k=(k+1)%P.length;show()};
+  if(!p.full&&p.id&&!gFullC[who+'/'+p.id]){const want=k;gFull(who,p.id).then(u=>{if(u&&want===k&&d.isConnected){const im=d.querySelector('.gvimg img');if(im)im.src=u}})}};
+ const key=ev=>{if(ev.key==='Escape')close();else if(ev.key==='ArrowLeft'&&P.length>1){k=(k+1)%P.length;show()}else if(ev.key==='ArrowRight'&&P.length>1){k=(k-1+P.length)%P.length;show()}};
+ function close(){removeEventListener('keydown',key);d.remove()}
+ addEventListener('keydown',key);show();document.body.append(d);d.querySelector('[data-x]').focus()}
 /* card editor */
-function gEdit(who,id,done){const g0=id?gGet(who,id):null,g={name:'',phone:'',city:'',car:'',height:'',photo:'',notes:'',...(g0||{})};
+function gEdit(who,id,done){const g0=id?gGet(who,id):null,g={name:'',phone:'',city:'',car:'',height:'',notes:'',...(g0||{})};g.face=gFace(g0);let P=gPics(g0).map(p=>({...p}));const gone=[];let busy=0;
  const d=document.createElement('div');d.className='dlg';
  const draw=()=>{d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="gt" class="gdlg"><h2 id="gt" style="margin:0 0 10px;font-size:18px">${id?'כרטיס מאבטח':'מאבטח חדש'}</h2>
- <div class="gph">${gAv(g,1)}<span class="bar" style="margin:0"><label class="btn sm">${g.photo?'החלפת תמונה':'הוספת תמונה'}<input type="file" accept="image/*" data-gph hidden></label>${g.photo?'<button class="btn sm" data-gphrm>הסרת התמונה</button>':''}</span></div>
+ <div class="gphs"><b>תמונת פנים</b><small>לפרופיל, כדי לזהות מי זה.</small><div class="gph">${gAv(g,1)}<span class="bar" style="margin:0"><label class="btn sm">צילום<input type="file" accept="image/*" capture="user" data-gfc hidden></label><label class="btn sm">${g.face?'החלפה':'מגלריה או קובץ'}<input type="file" data-gfc hidden></label>${g.face?'<button class="btn sm" data-gfcrm>הסרה</button>':''}</span></div></div>
+ <div class="gphs"><b>תמונות מלאות</b><small>תמונה של כל הגוף, כדי לראות את הגודל. אפשר כמה תמונות, עד 10.</small>
+ <div class="gstrip">${P.map((p,i)=>`<span class="gthw"><button class="gthb" data-gvw="${i}" aria-label="הצגת תמונה ${i+1}"><img src="${esc(p.t)}" alt=""></button><button class="gthx" data-gprm="${i}" aria-label="הסרת תמונה ${i+1}">✕</button></span>`).join('')}</div>
+ ${P.length<10?`<span class="bar" style="margin:8px 0 0"><label class="btn sm">צילום<input type="file" accept="image/*" capture="environment" data-gph hidden></label><label class="btn sm">הוספה מגלריה או קובץ<input type="file" multiple data-gph hidden></label></span>`:''}</div>
  <div class="grid"><label class="f">שם מלא<input data-gf="name" value="${esc(g.name)}" maxlength="80" autocomplete="off"></label><label class="f">טלפון<input data-gf="phone" type="tel" dir="ltr" value="${esc(g.phone)}" maxlength="30"></label>
  <label class="f">עיר מגורים<input data-gf="city" value="${esc(g.city)}" maxlength="60"></label><label class="f">רכב<select data-gf="car">${[['','לא ידוע'],['כן','יש רכב'],['לא','אין רכב']].map(([v,t])=>`<option value="${v}" ${g.car===v?'selected':''}>${t}</option>`).join('')}</select></label>
  <label class="f">גובה בס״מ<input data-gf="height" type="number" inputmode="numeric" min="0" max="250" value="${esc(g.height)}"></label><label class="f wide">הערות<input data-gf="notes" value="${esc(g.notes)}" maxlength="300"></label></div>
- <p class="msg" id="gmsg"></p><div class="bar" style="margin:12px 0 0"><button class="btn pri" data-gy>שמירה</button><button class="btn" data-gn>ביטול</button>${id?'<button class="btn danger" data-gdel>מחיקה מהמאגר</button>':''}</div></div>`;
+ <p class="msg" id="gmsg"></p><div class="bar" style="margin:12px 0 0"><button class="btn pri" data-gy ${busy?'disabled':''}>שמירה</button><button class="btn" data-gn>ביטול</button>${id?'<button class="btn danger" data-gdel>מחיקה מהמאגר</button>':''}</div></div>`;
   d.querySelector('[data-gn]').onclick=()=>d.remove();
-  d.querySelector('[data-gph]').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;read();try{g.photo=await gPhoto(f);draw()}catch(_){toast('לא הצלחתי לקרוא את התמונה. נסה קובץ JPG או PNG.',1)}};
-  const pr=d.querySelector('[data-gphrm]');if(pr)pr.onclick=()=>{read();g.photo='';draw()};
-  const dl=d.querySelector('[data-gdel]');if(dl)dl.onclick=()=>confirmBox(`למחוק את ${g.name||'המאבטח'} מהמאגר? הוא יישאר באירועים שכבר שובץ בהם.`,()=>{d.remove();delete S.pool[who][id];gPut('pool/'+who+'/g/'+id,null);gRedraw();toast('נמחק מהמאגר')});
-  d.querySelector('[data-gy]').onclick=()=>{read();if(!g.name.trim()){const m=d.querySelector('#gmsg');m.textContent='צריך לכתוב שם.';m.className='msg neg';d.querySelector('[data-gf=name]').focus();return}
-   const nid=id||uid(),o={name:g.name.trim().slice(0,80),phone:g.phone.trim().slice(0,30),city:g.city.trim().slice(0,60),car:['כן','לא'].includes(g.car)?g.car:'',height:N(g.height)?Math.min(250,Math.round(N(g.height))):'',photo:g.photo||'',notes:g.notes.trim().slice(0,300),at:Date.now()};
-   (S.pool[who]=S.pool[who]||{})[nid]=o;gPut('pool/'+who+'/g/'+nid,o);d.remove();toast(id?'הכרטיס עודכן':'המאבטח נוסף למאגר');gMergeSoon();if(done)done(nid);else gRedraw()}};
+  for(const b of d.querySelectorAll('[data-gvw]'))b.onclick=()=>{read();gView(who,g,+b.dataset.gvw,P)};
+  for(const b of d.querySelectorAll('[data-gprm]'))b.onclick=()=>{read();const[x]=P.splice(+b.dataset.gprm,1);if(x&&x.id&&!x.full)gone.push(x.id);draw()};
+  for(const inp of d.querySelectorAll('[data-gfc]'))inp.onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;read();busy=1;const m=d.querySelector('#gmsg');d.querySelector('[data-gy]').disabled=true;m.textContent='מעבד את התמונה…';m.className='msg';
+   try{const p=await gPhoto(f,1);g.face=p.face;busy=0;if(d.isConnected)draw()}catch(err){busy=0;if(!d.isConnected)return;draw();const m2=d.querySelector('#gmsg');m2.textContent=err&&err.message==='big'?'הקובץ גדול מדי. אפשר קבצים עד 40MB.':'לא הצלחתי להפוך את הקובץ לתמונה. אפשר לצלם או לבחור תמונה אחרת.';m2.className='msg neg'}};
+  const fr=d.querySelector('[data-gfcrm]');if(fr)fr.onclick=()=>{read();g.face='';draw()};
+  for(const inp of d.querySelectorAll('[data-gph]'))inp.onchange=async ev=>{const fs=[...(ev.target.files||[])].slice(0,10-P.length);if(!fs.length)return;read();busy=1;const m=d.querySelector('#gmsg'),y=d.querySelector('[data-gy]');y.disabled=true;let bad=0,big=0;
+   for(let i=0;i<fs.length;i++){m.textContent=fs.length>1?`מעבד תמונה ${i+1} מתוך ${fs.length}…`:'מעבד את התמונה…';m.className='msg';try{P.push(await gPhoto(fs[i]))}catch(err){bad++;if(err&&err.message==='big')big++}}
+   busy=0;if(!d.isConnected)return;draw();const m2=d.querySelector('#gmsg');if(bad){m2.textContent=big?'קובץ אחד או יותר גדול מדי. אפשר קבצים עד 40MB.':(bad===fs.length?'לא הצלחתי להפוך את הקובץ לתמונה. אפשר לצלם או לבחור תמונה אחרת.':`${bad} מהקבצים לא נקראו. השאר נוספו.`);m2.className='msg neg'}};
+  const dl=d.querySelector('[data-gdel]');if(dl)dl.onclick=()=>confirmBox(`למחוק את ${g.name||'המאבטח'} מהמאגר? הוא יישאר באירועים שכבר שובץ בהם.`,()=>{d.remove();for(const p of gPics(g0))if(p.id)gPut('pool/'+who+'/ph/'+p.id,null);delete S.pool[who][id];gPut('pool/'+who+'/g/'+id,null);gRedraw();toast('נמחק מהמאגר')});
+  d.querySelector('[data-gy]').onclick=async()=>{read();if(!g.name.trim()){const m=d.querySelector('#gmsg');m.textContent='צריך לכתוב שם.';m.className='msg neg';d.querySelector('[data-gf=name]').focus();return}
+   const y=d.querySelector('[data-gy]'),m=d.querySelector('#gmsg');y.disabled=true;
+   const nw=P.filter(p=>p.full);if(nw.length){m.textContent='שומר את התמונות…';m.className='msg';
+    try{await Promise.all(nw.map(p=>{const pr=db.send?db.send('pool/'+who+'/ph/'+p.id,{d:p.full,at:Date.now()}):db.doc('pool/'+who+'/ph/'+p.id).set({d:p.full,at:Date.now()});return navigator.onLine?pr:Promise.resolve()}))}
+    catch(_){y.disabled=false;m.textContent=S.role==='owner'?'שמירת התמונות לא עברה. צריך לעדכן את כללי האבטחה במסך משתמשים והרשאות.':'שמירת התמונות לא עברה. בקש ממנהל המערכת לעדכן את כללי האבטחה.';m.className='msg neg';return}
+    for(const p of nw){gFullC[who+'/'+p.id]=p.full}}
+   const nid=id||uid(),o={name:g.name.trim().slice(0,80),phone:g.phone.trim().slice(0,30),city:g.city.trim().slice(0,60),car:['כן','לא'].includes(g.car)?g.car:'',height:N(g.height)?Math.min(250,Math.round(N(g.height))):'',face:okImg(g.face)?g.face:'',photos:P.filter(p=>p.id).map(p=>({id:p.id,t:p.t,w:N(p.w)||0,h:N(p.h)||0})),notes:g.notes.trim().slice(0,300),at:Date.now()};
+   (S.pool[who]=S.pool[who]||{})[nid]=o;gPut('pool/'+who+'/g/'+nid,o);for(const pid of gone)gPut('pool/'+who+'/ph/'+pid,null);d.remove();toast(id?'הכרטיס עודכן':'המאבטח נוסף למאגר');gMergeSoon();if(done)done(nid);else gRedraw()}};
  const read=()=>{for(const el of d.querySelectorAll('[data-gf]'))g[el.dataset.gf]=el.value};
  draw();document.body.append(d);d.querySelector('[data-gf=name]').focus()}
 /* picker: tick guards from the pool */
@@ -803,6 +857,8 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.data
  const c=S.crew[S.copen];if(c&&t.dataset.ga==='pay'){const s=t.closest('.panel').querySelector('.gtot');const tot=L.reduce((a,x)=>a+(N(x.pay)||0),0);if(s)s.innerHTML=`סה״כ לתשלום למאבטחים: <b>${fmt(tot)} ₪</b>`}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-g]');if(!t)return;const a=t.dataset.g;ev.stopPropagation();
  if(a==='edit')return gEdit(t.dataset.who,t.dataset.gid);
+ if(a==='face'){const g=gGet(t.dataset.who,t.dataset.gid);if(g&&gFace(g))gView(t.dataset.who,g,0,[{t:gFace(g),full:gFace(g)}]);return}
+ if(a==='view'){const g=gGet(t.dataset.who,t.dataset.gid);if(g)gView(t.dataset.who,g,+t.dataset.i||0);return}
  if(a==='new')return gEdit(POOLW(),null);
  if(a==='pool'){S.gpool=1;render();scrollTo(0,0);return}
  if(a==='pback'){S.gpool=0;render();scrollTo(0,0);return}
@@ -1233,7 +1289,7 @@ function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX
  ${S.role==='owner'||S.role==='partner'?`<p class="sub" style="margin:0 0 10px">מצב חיבור: ${S.live?'מסונכרן עם השרת':'עוד לא אושר מול השרת'} · אירועים ממנהל הצוות שממתינים לקליטה: ${S.ibOk?N(S.ibN):'לא נבדק'+(S.ibErr?' ('+esc(S.ibErr)+')':'')} · אירועים אצל מנהל הצוות: ${Object.keys(S.crew||{}).length}</p>`:''}
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}${S.role==='owner'||S.role==='partner'?'<button class="btn" data-act="mydev">חיבור מכשיר נוסף שלי</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.21-1</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.22-1</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -1401,7 +1457,7 @@ let bootRole=null;try{const r=JSON.parse(localStorage.getItem('apex.role')||'nul
 if(bootRole==='manager'||bootRole==='contractor'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
 else (()=>{try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(s&&s.events){for(const[k,v]of Object.entries(s.events))S.events[k]=fix({...v,id:k});for(const[k,v]of Object.entries(s.people||{}))S.people[k]=normP({id:k,name:'',role:'מאבטח',phone:'',note:'',...v});S.settings={...DEF,...(s.settings||{})};S.ready=true;setSave('מתחבר…');render()}}catch(_){}})();
 window.APEX_START=(d,info)=>{db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
- if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.21-1',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
+ if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.22-1',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
  if(S.role==='owner'&&db.qcol)db.qcol('seen').onSnapshot(snap=>{const o={};for(const x of snap.docs)o[x.id]=x.data();const ch=JSON.stringify(o)!==JSON.stringify(S.seen);S.seen=o;if(ch&&S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
  if(S.role==='manager'||S.role==='contractor'){S.events={};S.people={};
   db.collection(S.role==='contractor'?'cx/'+S.email+'/ev':'crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));
