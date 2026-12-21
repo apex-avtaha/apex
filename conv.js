@@ -6,7 +6,7 @@
  function heic(buf){return load('heic2any.min.js').then(function(){return heic2any({blob:new Blob([buf],{type:'image/heic'}),toType:'image/jpeg',quality:0.9})}).then(function(b){return toUrl(Array.isArray(b)?b[0]:b)})}
  var stage='';function pdf(buf){stage='load';var tm=new Promise(function(_,bad){setTimeout(function(){bad(new Error('stuck at '+stage))},20000)});return Promise.race([tm,pdf2(buf)])}
  function pdf2(buf){return load('pdf.worker.min.js').then(function(){return load('pdf.min.js')}).then(function(){
-  var lib=window.pdfjsLib||window['pdfjs-dist/build/pdf'];if(!lib)throw new Error('nolib');stage='doc';return lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useSystemFonts:false}).promise}).then(function(doc){stage='page';return doc.getPage(1)}).then(function(p){
+  var lib=window.pdfjsLib||window['pdfjs-dist/build/pdf'];if(!lib)throw new Error('nolib');stage='doc';return lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,isOffscreenCanvasSupported:false,disableFontFace:true,useSystemFonts:false}).promise}).then(function(doc){stage='page';return doc.getPage(1)}).then(function(p){
   var v=p.getViewport({scale:1}),z=Math.min(3,1200/Math.max(v.width,v.height)),vp=p.getViewport({scale:z}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   stage='render';return p.render({canvasContext:x,viewport:vp}).promise.then(function(){return c.toDataURL('image/jpeg',0.9)})})}
  addEventListener('message',function(ev){if(ev.source!==parent)return;var d=ev.data||{};if(typeof d.id!=='string'||!(d.buf instanceof ArrayBuffer))return;
