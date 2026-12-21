@@ -115,7 +115,8 @@ service cloud.firestore {
       allow read, write: if isPartner();
     }
     function okGuard(d) {
-      return d.keys().hasOnly(['name','phone','city','car','height','photo','face','photos','notes','at'])
+      return d.keys().hasOnly(['name','phone','city','car','height','size','photo','face','photos','notes','at'])
+        && d.get('size', '') in ['', '\u05E8\u05D2\u05D9\u05DC', '\u05D2\u05D3\u05D5\u05DC', '\u05DE\u05E7\u05E8\u05E8']
         && d.name is string && d.name.size() > 0 && d.name.size() <= 80
         && d.phone is string && d.phone.size() <= 30
         && d.city is string && d.city.size() <= 60
