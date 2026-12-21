@@ -72,6 +72,9 @@ service cloud.firestore {
     match /apex/main/events/{id} {
       allow read, write: if isPartner();
     }
+    match /apex/main/hist/{id} {
+      allow read, write: if isPartner();
+    }
     match /apex/main/people/{id} {
       allow read, write: if isPartner();
     }
