@@ -1,4 +1,4 @@
-const V='apex-42';
+const V='apex-43';
 const CORE=['./','index.html','fb.js','jspdf.umd.min.js','logo.png','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
  ...[400,500,700,800].flatMap(w=>['hebrew','latin'].map(s=>`fonts/heebo-${s}-${w}-normal.woff2`))];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});

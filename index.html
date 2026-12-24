@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-V37nA1qJRUucflbeav/O2/0f/SkrIPT9zgxXzlOcJEA=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-ztrw/Np4KHbTrRp8RM7hOiEBAUsDh462tazycINS1ns=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -631,7 +631,7 @@ function inboxImport(docs){for(const x of docs){const id=x.id,d=x.data()||{};
   setTimeout(()=>db.doc('inbox/'+id).delete().catch(()=>{}),2500)}}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-14</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-15</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast],[data-cfilt]');if(!b)return;ev.stopPropagation();
  if(b.dataset.cfilt!==undefined){S.cfilt=b.dataset.cfilt;render();return}
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
@@ -651,7 +651,7 @@ function syncMembers(){if(!db||S.role!=='owner'||!S.access)return;const tm=S.acc
  for(const em of S.access.gone||[])if(!tm[em])db.doc('members/'+em).delete().catch(()=>{})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<2)return'עכשיו';if(m<60)return`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?'לפני שעה':`לפני ${h} שעות`;const d=Math.round(h/24);return d===1?'אתמול':`לפני ${d} ימים`};
 const dtS=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-14')return['גרסה ישנה','wait'];return['פעיל','ok']}
+function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-15')return['גרסה ישנה','wait'];return['פעיל','ok']}
 const UFILT=[['','הכל'],['partner','שותפים'],['manager','מנהלי צוות'],['contractor','קבלנים'],['off','מושהים'],['wait','לא נכנסו / גרסה ישנה']];
 const uShow=(em,m)=>{const f=S.uf||'',q=(S.uq||'').trim().toLowerCase(),st=uState(em,m)[1];
  if(f==='off'&&!m.off)return false;if(f==='wait'&&st!=='wait')return false;if(f&&f!=='off'&&f!=='wait'&&m.role!==f)return false;
@@ -668,7 +668,7 @@ function uCard(em,m){const[stL,stC]=uState(em,m),s=S.seen&&S.seen[em],op=S.uopen
   <label class="f wide">הערה פנימית (רק אתה רואה)<input data-uf="note" value="${esc(m.note||'')}" autocomplete="off"></label></div>
   <div class="utog"><label class="inl"><input type="checkbox" data-uf="on" ${m.off?'':'checked'}> <span><b>גישה פעילה</b><small>כיבוי משהה את הגישה מיד, בלי למחוק. אפשר להפעיל שוב בכל רגע.</small></span></label>
   ${m.role==='manager'?`<label class="inl"><input type="checkbox" data-uf="canadd" ${m.noAdd?'':'checked'}> <span><b>יכול להוסיף אירועים</b><small>אירוע שהוא מוסיף מגיע אליך בסטטוס פנייה, ואתה מתמחר ומאשר.</small></span></label>`:''}</div>
-  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-14'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
+  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-15'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
   <div class="bar" style="margin:0"><button class="btn sm pri" data-act="uinv">הזמנה בוואטסאפ</button><button class="btn sm" data-act="ucopy">העתקת ההזמנה</button><button class="btn sm" data-act="umail">הזמנה במייל</button><button class="btn sm danger" data-act="urm">הסרה</button></div></div>`:''}</div>`}
 function usersPanel(){const a=S.access||{},all=Object.entries(a.team||{}).sort((x,y)=>(!!x[1].off-!!y[1].off)||(['partner','manager','contractor'].indexOf(x[1].role)-['partner','manager','contractor'].indexOf(y[1].role))||(x[1].name||'').localeCompare(y[1].name||''));
  const cnt=r=>all.filter(([,m])=>m.role===r&&!m.off).length,off=all.filter(([,m])=>m.off).length,wait=all.filter(([em,m])=>uState(em,m)[1]==='wait').length;
@@ -871,7 +871,7 @@ function gImg(src,revoke){return new Promise((ok,bad)=>{const im=new Image();im.
 function gFit(im,side,max){const z=Math.min(1,side/im.naturalWidth,side/im.naturalHeight),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*z));cv.height=Math.max(1,Math.round(im.naturalHeight*z));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
  let q=0.85,d=cv.toDataURL('image/jpeg',q);while(d.length>max&&q>0.3){q-=0.1;d=cv.toDataURL('image/jpeg',q)}return{d,w:cv.width,h:cv.height}}
 const convQ={};let convP=null;
-function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-14';
+function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-15';
  const t=setTimeout(()=>{convP=null;f.remove();bad(new Error('timeout'))},30000);
  addEventListener('message',ev=>{if(ev.source!==f.contentWindow)return;const d=ev.data||{};if(d.ready){clearTimeout(t);ok(f);return}const q=convQ[d.id];if(!q)return;delete convQ[d.id];if(d.ok&&typeof d.url==='string'&&/^data:image\/jpeg;base64,/.test(d.url))q[0](d.url);else q[1](new Error('conv'))});
  document.body.append(f)});return convP}
@@ -1249,7 +1249,7 @@ function vEvent(){
  <div class="eacts"><button class="btn" data-tab="quote">הצעת מחיר</button><button class="btn" data-tab="inv">חשבונית</button><button class="btn" data-act="wajump" id="wabtn">ווצאפ לצוות</button></div>
  <details class="panel dsec" id="sec-staff"><summary><h2>שיבוץ <i id="b-staff"></i></h2><span class="dsum" id="staffsum"></span></summary><div class="reqc" id="reqc"></div><div class="rows" id="r-staff"></div>
  <div class="bar"><button class="btn sm pri" data-g="opick">+ בחירה מהמאגר</button><button class="btn sm" data-g="onew">+ מאבטח חדש למאגר</button></div></details>
- <section class="panel"><h2>פרטי האירוע</h2><div class="grid">
+ <details class="panel dsec" id="sec-det"${!(e.client||'').trim()||!e.date?' open':''}><summary><h2>פרטי האירוע</h2><span class="dsum" id="detsum"></span></summary><div class="grid">
  ${fld('client','לקוח','text','list="dl-clients" autocomplete="off"')}${fld('contact','איש קשר')}${fld('phone','טלפון','tel')}${fld('email','מייל לחשבונית','email')}${fld('taxId','ח.פ. / ע.מ. של הלקוח','text','inputmode="numeric"')}${fld('title','סוג האירוע')}
  ${fld('date','תאריך','date')}${fld('start','משעה','time')}${fld('end','עד שעה','time')}${fld('location','מיקום')}
  <div class="wide reqb"><span>כמה מאבטחים מכל מידה</span><div class="reqg">${RSZ.map(z=>`<label class="f">${z}<input type="number" inputmode="numeric" min="0" data-req="${z}" value="${N((e.req||{})[z])||''}"></label>`).join('')}</div></div>
@@ -1257,7 +1257,7 @@ function vEvent(){
  <label class="inl wide"><input type="checkbox" data-act="mgr" id="mgrbox"> מנהל צוות מטעם אפקס (נוסף לשיבוץ)</label>
  <label class="f wide">הערות פנימיות<textarea data-k="notes" style="min-height:70px"></textarea></label>
  <label class="f wide">הערות לצוות <small class="mut">מנהל הצוות רואה אותן</small><textarea data-k="teamNotes" style="min-height:60px" placeholder="לדוגמה: נקודת מפגש, קוד לבוש, הנחיות מהלקוח"></textarea></label>
- </div></section>
+ </div></details>
  <p class="note stoff" id="stoff" hidden>השיבוץ נפתח כשהאירוע עובר לסטטוס "סגור".</p>
  <details class="panel dsec" id="sec-price"${['פנייה','הצעה נשלחה'].includes(e.status)||!(N(e.clientTotal)||N(e.clientRate))?' open':''}><summary><h2>תמחור והוצאות</h2><span class="dsum" id="psum"></span></summary><div class="grid">
  ${fld('clientTotal','המחיר ללקוח ₪','number')}${sel('vat','מע״מ',[['true','המחיר לפני מע״מ'],['false','המחיר כולל מע״מ']])}
@@ -1300,11 +1300,11 @@ function vEvent(){
  for(const k of['extras','staff','inPay'])drawRows(e,k);drawPay(e);
  $('#dl-people').innerHTML=Object.values(S.people).map(p=>`<option value="${esc(p.name)}"></option>`).join('');
  $('#dl-clients').innerHTML=[...new Set(Object.values(S.events).map(x=>(x.client||'').trim()).filter(Boolean))].map(n=>`<option value="${esc(n)}"></option>`).join('');
- refresh(e);if(S.baseId!==e.id){S.baseId=e.id;S.base=evSnap(e);S.wa={id:e.id,txt:'',edited:false,rate:!!S.settings.waRate}}waRefresh(e);barRefresh(e);showTab(S.etab);
+ refresh(e);if(S.baseId!==e.id){S.baseId=e.id;S.base=evSnap(e);S.wa={id:e.id,txt:'',edited:false,rate:!!S.settings.waRate}}waRefresh(e);barRefresh(e);showTab(S.etab==='det'?'main':S.etab);
 }
 const ETABS=[['det','פרטים'],['price','תמחור'],['staff','שיבוץ'],['pay','תשלומים'],['quote','הצעת מחיר'],['inv','חשבונית']];
 function showTab(k){const sub=k==='quote'||k==='inv',v=sub?k:'main';S.etab=v;for(const p of app.querySelectorAll('[data-tp]'))p.hidden=p.dataset.tp!==v;
- if(sub){scrollTo(0,0);return}const sec={price:'#sec-price',pay:'#sec-pay',staff:'#sec-staff'}[k];if(sec){const el=$(sec);if(el){if(el.tagName==='DETAILS')el.open=true;if(el.scrollIntoView)el.scrollIntoView({block:'start'})}}}
+ if(sub){scrollTo(0,0);return}const sec={det:'#sec-det',price:'#sec-price',pay:'#sec-pay',staff:'#sec-staff'}[k];if(sec){const el=$(sec);if(el){if(el.tagName==='DETAILS')el.open=true;if(el.scrollIntoView)el.scrollIntoView({block:'start'})}}}
 function getK(o,k){return k.split('.').reduce((a,p)=>a?a[p]:undefined,o)}
 function setK(o,k,v){const p=k.split('.');const last=p.pop();p.reduce((a,x)=>a[x],o)[last]=v}
 const NUMK=new Set(['guards','armed','planPay','q.no']);
@@ -1372,6 +1372,7 @@ function refresh(e){
  const bp=$('#b-pay');if(bp)bp.className=done(e)&&(c.recv>0.5||c.owe>0.5)?'bd dot':'';
  {const on=staffOn(e);for(const id of['sec-staff','wasec','wabtn','sec-pay']){const x=document.getElementById(id);if(x)x.hidden=!on}const so=$('#stoff');if(so)so.hidden=on}
  {const sg=$('#stg');if(sg)sg.innerHTML=stageBar(e,c)}
+ {const ds=$('#detsum');if(ds)ds.textContent=[e.client,e.date?dmy(e.date):'',e.start&&e.end?e.start+'–'+e.end:'',e.location,N(e.guards)?N(e.guards)+' מאבטחים':''].filter(Boolean).join(' · ')||'עוד לא מולאו פרטים'}
  {const sp=$('#sec-pay');if(sp&&!focusedIn(sp))drawPay(e)}
  {const rc=$('#reqc');if(rc)rc.innerHTML=c.bySize?c.bySize.map(x=>`<span class="tag ${x.f>=x.n?'full':'miss'}">${esc(x.s)} ${x.f}/${x.n}</span>`).join(''):''}
  for(const m of['inv','cash']){const b=document.getElementById('pm-'+m);if(b)b.setAttribute('aria-pressed',String((e.payMode==='cash'?'cash':'inv')===m))}
@@ -1575,7 +1576,7 @@ function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX
  ${S.role==='owner'||S.role==='partner'?`<p class="sub" style="margin:0 0 10px">מצב חיבור: ${S.live?'מסונכרן עם השרת':'עוד לא אושר מול השרת'} · אירועים ממנהל הצוות שממתינים לקליטה: ${S.ibOk?N(S.ibN):'לא נבדק'+(S.ibErr?' ('+esc(S.ibErr)+')':'')} · אירועים אצל מנהל הצוות: ${Object.keys(S.crew||{}).length}</p>`:''}
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}${S.role==='owner'||S.role==='partner'?'<button class="btn" data-act="mydev">חיבור מכשיר נוסף שלי</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-14</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-15</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -1758,7 +1759,7 @@ let bootRole=null;try{const r=JSON.parse(localStorage.getItem('apex.role')||'nul
 if(bootRole==='manager'||bootRole==='contractor'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
 else (()=>{try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(s&&s.events){for(const[k,v]of Object.entries(s.events))S.events[k]=fix({...v,id:k});for(const[k,v]of Object.entries(s.people||{}))S.people[k]=normP({id:k,name:'',role:'מאבטח',phone:'',note:'',...v});S.settings={...DEF,...(s.settings||{})};S.ready=true;setSave('מתחבר…');render()}}catch(_){}})();
 window.APEX_START=(d,info)=>{db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
- if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-14',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
+ if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-15',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
  if(S.role==='owner'&&db.qcol)db.qcol('seen').onSnapshot(snap=>{const o={};for(const x of snap.docs)o[x.id]=x.data();const ch=JSON.stringify(o)!==JSON.stringify(S.seen);S.seen=o;if(ch&&S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
  if(S.role==='manager'||S.role==='contractor'){S.events={};S.people={};
   db.collection(S.role==='contractor'?'cx/'+S.email+'/ev':'crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));
