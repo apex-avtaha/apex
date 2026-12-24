@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-K2Ou+onou+M9P5av6YQyD+ZByatH9WNa15IVQkwL2Ss=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-Su+vtjPccjRAnGx3pPBJkjpGPSdKchBAA2OirsqvF4w=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -305,6 +305,12 @@ details.dsec[open]>summary{margin-bottom:12px}
 #r-staff{display:flex;flex-direction:column;gap:10px}
 
 .noexp .nexp{display:none}
+.ro .fab,.ro [data-act=save],.ro [data-act=delete],.ro .savebar,.ro [data-act=stset],.ro [data-act=stnext],.ro [data-act=cpaid],.ro [data-act=cpart],.ro [data-act=paycash],.ro [data-act=pmode],.ro #ppart,.ro .pmeth,.ro [data-ptog],.ro [data-pfix],.ro [data-pin],.ro [data-add],.ro [data-g=opick],.ro [data-g=onew],.ro [data-g=new],.ro [data-gy],.ro [data-gdel],.ro [data-drm],.ro [data-dst],.ro .x,.ro [data-act=addperson],.ro [data-act=radios],.ro [data-act=checked]{display:none!important}
+.ro input:not([type=search]),.ro select,.ro textarea{pointer-events:none;opacity:.85}
+.ro .sst{pointer-events:none}
+.expro [data-act=expnew],.expro [data-act=exprec],.expro [data-act=expsettle],.expro [data-act=expstop],.expro [data-act=expunsettle]{display:none!important}
+.rotag{display:none}.ro .rotag{display:inline-flex}
+
 .pline select{flex:0 1 130px;min-height:36px;padding:4px 8px;font-size:14px}
 .pmeth{margin:0 0 8px}
 
@@ -361,7 +367,7 @@ body.mgr .ib.tp{display:none}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="topbar"><img id="logo" alt="APEX אבטחה" src="logo.png"><span class="save" id="save">טוען נתונים…</span><button class="ib nexp" data-v="exp" aria-label="הוצאות העסק"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></button><button class="ib" data-v="settings" aria-label="הגדרות"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header class="topbar"><img id="logo" alt="APEX אבטחה" src="logo.png"><span class="save" id="save">טוען נתונים…</span><span class="tag rotag">צפייה בלבד</span><button class="ib nexp" data-v="exp" aria-label="הוצאות העסק"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></button><button class="ib" data-v="settings" aria-label="הגדרות"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <nav id="nav" class="tabbar" aria-label="ניווט ראשי">
 <button data-v="events" aria-current="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>אירועים</span></button>
 <button class="fab" data-act="new" aria-label="אירוע חדש"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -533,7 +539,7 @@ const saveSet=()=>put('settings/main',S.settings);
 const focusedIn=el=>el&&el.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 
 /* ---------- team access and the crew view ---------- */
-const TROLE={partner:'שותף · גישה מלאה',manager:'מנהל צוות · בלי כסף',contractor:'קבלן · רואה רק את התעריף שלו'};
+const TROLE={partner:'שותף · רואה הכל',manager:'מנהל צוות · בלי כסף',contractor:'קבלן · רואה רק את התעריף שלו'};
 const VIEWER=()=>S.role==='manager'||S.role==='contractor';
 const CREWST=['סגור','בוצע','בוטל'];
 function crewOf(e){if(!e||e.saved===false||!STATUSES.includes(e.status))return null;
@@ -641,7 +647,7 @@ function inboxImport(docs){for(const x of docs){const id=x.id,d=x.data()||{};
   setTimeout(()=>db.doc('inbox/'+id).delete().catch(()=>{}),2500)}}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-21</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-22</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast],[data-cfilt]');if(!b)return;ev.stopPropagation();
  if(b.dataset.cfilt!==undefined){S.cfilt=b.dataset.cfilt;render();return}
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
@@ -661,7 +667,7 @@ function syncMembers(){if(!db||S.role!=='owner'||!S.access)return;const tm=S.acc
  for(const em of S.access.gone||[])if(!tm[em])db.doc('members/'+em).delete().catch(()=>{})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<2)return'עכשיו';if(m<60)return`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?'לפני שעה':`לפני ${h} שעות`;const d=Math.round(h/24);return d===1?'אתמול':`לפני ${d} ימים`};
 const dtS=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-21')return['גרסה ישנה','wait'];return['פעיל','ok']}
+function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-22')return['גרסה ישנה','wait'];return['פעיל','ok']}
 const UFILT=[['','הכל'],['partner','שותפים'],['manager','מנהלי צוות'],['contractor','קבלנים'],['off','מושהים'],['wait','לא נכנסו / גרסה ישנה']];
 const uShow=(em,m)=>{const f=S.uf||'',q=(S.uq||'').trim().toLowerCase(),st=uState(em,m)[1];
  if(f==='off'&&!m.off)return false;if(f==='wait'&&st!=='wait')return false;if(f&&f!=='off'&&f!=='wait'&&m.role!==f)return false;
@@ -669,7 +675,7 @@ const uShow=(em,m)=>{const f=S.uf||'',q=(S.uq||'').trim().toLowerCase(),st=uStat
 const MATRIX=[['אירועים שעוד לא נסגרו','✓','✓','✗'],['פרטי הלקוח ואיש הקשר','✓','✓','✗'],['תאריך, שעות, מקום וכמה מאבטחים','✓','✓','✓'],['מי משובץ והטלפונים','✓','✓','רק האנשים שלו'],['התעריף לשעה לקבלן','✓','✗','רק שלו'],['מחיר ללקוח, עלויות ורווח','✓','✗','✗'],['תשלומים וחשבוניות','✓','✗','✗'],['הוספת אירוע חדש','✓','אם הפעלת','✗'],['עריכת אירועים והגדרות','✓','✗','✗'],['המסך הזה: משתמשים והרשאות','✗','✗','✗']];
 function uCard(em,m){const[stL,stC]=uState(em,m),s=S.seen&&S.seen[em],op=S.uopen===em,co=m.role==='contractor'&&S.people[m.pid]?S.people[m.pid].name:'';
  return`<div class="ucard${m.off?' isoff':''}" data-em="${esc(em)}" ${uShow(em,m)?'':'hidden'}>
- <button class="uhead" data-act="utog" aria-expanded="${op}"><span class="uav">${esc((m.name||em).trim().charAt(0)||'?')}</span><span class="umain"><b>${esc(m.name||em)}</b><small dir="ltr">${esc(em)}</small><small>${s?'נכנס '+ago(s.at)+(s.dev?' · '+esc(s.dev):''):'עוד לא נכנס למערכת'}</small></span><span class="ubadges"><span class="tag">${esc(RSHORT[m.role]||m.role)}${co?' · '+esc(co):''}</span><span class="tag us-${stC}">${stL}</span>${m.role==='manager'&&m.noAdd?'<span class="tag">בלי הוספת אירועים</span>':''}</span></button>
+ <button class="uhead" data-act="utog" aria-expanded="${op}"><span class="uav">${esc((m.name||em).trim().charAt(0)||'?')}</span><span class="umain"><b>${esc(m.name||em)}</b><small dir="ltr">${esc(em)}</small><small>${s?'נכנס '+ago(s.at)+(s.dev?' · '+esc(s.dev):''):'עוד לא נכנס למערכת'}</small></span><span class="ubadges"><span class="tag">${esc(RSHORT[m.role]||m.role)}${co?' · '+esc(co):''}</span><span class="tag us-${stC}">${stL}</span>${m.role==='manager'&&m.noAdd?'<span class="tag">בלי הוספת אירועים</span>':''}${m.role==='partner'&&m.ro?'<span class="tag">צפייה בלבד</span>':''}</span></button>
  ${op?`<div class="ubody"><div class="grid">
   <label class="f">שם<input data-uf="name" value="${esc(m.name||'')}" autocomplete="off"></label>
   <label class="f">טלפון (להזמנה)<input data-uph type="tel" value="${esc(m.phone||'')}"></label>
@@ -677,12 +683,13 @@ function uCard(em,m){const[stL,stC]=uState(em,m),s=S.seen&&S.seen[em],op=S.uopen
   ${m.role==='contractor'?`<label class="f">החברה<select data-act2="upid">${coOpts(m.pid)}</select></label>`:''}
   <label class="f wide">הערה פנימית (רק אתה רואה)<input data-uf="note" value="${esc(m.note||'')}" autocomplete="off"></label></div>
   <div class="utog"><label class="inl"><input type="checkbox" data-uf="on" ${m.off?'':'checked'}> <span><b>גישה פעילה</b><small>כיבוי משהה את הגישה מיד, בלי למחוק. אפשר להפעיל שוב בכל רגע.</small></span></label>
+  ${m.role==='partner'?`<label class="inl"><input type="checkbox" data-uf="canedit" ${m.ro?'':'checked'}> <span><b>יכול לשנות</b><small>כבוי: רואה הכל כמוך, אבל לא יכול לשנות, להוסיף או למחוק כלום.</small></span></label><label class="inl"><input type="checkbox" data-uf="canexp" ${m.exp?'checked':''}> <span><b>רואה את הוצאות העסק</b><small>צפייה בלבד. כבוי: מסך ההוצאות מוסתר ממנו.</small></span></label>`:''}
   ${m.role==='manager'?`<label class="inl"><input type="checkbox" data-uf="canadd" ${m.noAdd?'':'checked'}> <span><b>יכול להוסיף אירועים</b><small>אירוע שהוא מוסיף מגיע אליך בסטטוס פנייה, ואתה מתמחר ומאשר.</small></span></label>`:''}</div>
-  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-21'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
+  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-22'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
   <div class="bar" style="margin:0"><button class="btn sm pri" data-act="uinv">הזמנה בוואטסאפ</button><button class="btn sm" data-act="ucopy">העתקת ההזמנה</button><button class="btn sm" data-act="umail">הזמנה במייל</button><button class="btn sm danger" data-act="urm">הסרה</button></div></div>`:''}</div>`}
 function usersPanel(){const a=S.access||{},all=Object.entries(a.team||{}).sort((x,y)=>(!!x[1].off-!!y[1].off)||(['partner','manager','contractor'].indexOf(x[1].role)-['partner','manager','contractor'].indexOf(y[1].role))||(x[1].name||'').localeCompare(y[1].name||''));
  const cnt=r=>all.filter(([,m])=>m.role===r&&!m.off).length,off=all.filter(([,m])=>m.off).length,wait=all.filter(([em,m])=>uState(em,m)[1]==='wait').length;
- return`${a.rulesV>=11?'':`<div class="note"><p style="margin:0;flex:1 1 220px"><b>${a.rulesV>=2?'עדכון לכללים:':'פעם אחת:'}</b> ${a.rulesV>=2?'קטגוריות למאבטחים (כדי שגם נועם יוכל לסמן אותן). כדי שיעבדו,':'כדי שההרשאות יעבדו,'} מעדכנים את כללי האבטחה ב־Firebase. מעתיקים, מדביקים ולוחצים Publish.</p><span class="bar" style="margin:0"><button class="btn sm pri" data-act="rules">הצגת הכללים</button><button class="btn sm" data-act="urulesok">עדכנתי</button></span></div>`}
+ return`${a.rulesV>=12?'':`<div class="note"><p style="margin:0;flex:1 1 220px"><b>${a.rulesV>=2?'עדכון לכללים:':'פעם אחת:'}</b> ${a.rulesV>=2?'הרשאת צפייה בלבד לשותף, והוצאות לצפייה. כדי שיעבדו,':'כדי שההרשאות יעבדו,'} מעדכנים את כללי האבטחה ב־Firebase. מעתיקים, מדביקים ולוחצים Publish.</p><span class="bar" style="margin:0"><button class="btn sm pri" data-act="rules">הצגת הכללים</button><button class="btn sm" data-act="urulesok">עדכנתי</button></span></div>`}
  <div class="utiles"><div><span>משתמשים</span><b>${all.length}</b></div><div><span>שותפים</span><b>${cnt('partner')}</b></div><div><span>מנהלי צוות</span><b>${cnt('manager')}</b></div><div><span>קבלנים</span><b>${cnt('contractor')}</b></div><div class="${off?'hot':''}"><span>מושהים</span><b>${off}</b></div><div class="${wait?'hot':''}"><span>לא נכנסו / גרסה ישנה</span><b>${wait}</b></div></div>
  ${all.length?`<input id="uq" type="search" class="usearch" placeholder="חיפוש לפי שם, מייל, טלפון או חברה" value="${esc(S.uq||'')}" autocomplete="off"><div class="segs" role="group" aria-label="סינון משתמשים">${UFILT.map(([k,l])=>`<button class="seg" data-act="ufilt" data-f="${k}" aria-pressed="${(S.uf||'')===k}">${l}</button>`).join('')}</div>`:''}
  <div class="rows" id="ulist">${all.map(([em,m])=>uCard(em,m)).join('')||'<p class="empty">עוד לא הוספת משתמשים.</p>'}</div><p class="empty" id="unone" ${all.length&&!all.some(([em,m])=>uShow(em,m))?'':'hidden'}>אין משתמשים שמתאימים לחיפוש.</p>
@@ -698,7 +705,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button[data-ac
  S.access=S.access||{team:{}};S.access.team=S.access.team||{};const row=t.closest('[data-em]'),em=row&&row.dataset.em;
  const redraw=()=>{S.sopen=S.sopen||new Set();S.sopen.add('users');const y=scrollY;vSettings();scrollTo(0,y)};
  if(a==='ufilt'){S.uf=t.dataset.f||'';redraw();return}
- if(a==='urulesok'){S.access.rulesV=11;ulog('כללי האבטחה עודכנו');saveAccess();redraw();toast('מעולה, ההרשאות פעילות');return}
+ if(a==='urulesok'){S.access.rulesV=12;ulog('כללי האבטחה עודכנו');saveAccess();redraw();toast('מעולה, ההרשאות פעילות');return}
  if(a==='uadd'){const nm=($('#unm').value||'').trim(),e=($('#uem').value||'').trim().toLowerCase(),ph=($('#uph').value||'').trim(),rl=$('#url').value,m=$('#umsg');
   if(!nm){m.textContent='צריך למלא שם.';m.className='msg neg';return}
   if(!emailOk(e)){m.textContent='כתובת המייל לא תקינה.';m.className='msg neg';return}
@@ -720,6 +727,8 @@ document.addEventListener('change',ev=>{const t=ev.target;if(S.role!=='owner'||!
  if(t.hasAttribute('data-uph')){m.phone=t.value.trim();saveAccess()}
  if(t.dataset.uf==='name'){const v=t.value.trim();if(!v){t.value=m.name||'';toast('צריך שם',1);return}if(v!==m.name){ulog(`${m.name||em} שונה ל${v}`);m.name=v;saveAccess();redraw()}}
  if(t.dataset.uf==='note'){m.note=t.value.trim().slice(0,300);saveAccess()}
+ if(t.dataset.uf==='canedit'){if(t.checked)delete m.ro;else m.ro=true;ulog(`${nm}: ${t.checked?'יכול לשנות':'צפייה בלבד'}`);saveAccess();redraw();toast(t.checked?'עכשיו הוא יכול לשנות':'עכשיו הוא רואה הכל ולא יכול לשנות')}
+ if(t.dataset.uf==='canexp'){if(t.checked)m.exp=true;else delete m.exp;ulog(`${nm}: ${t.checked?'רואה':'לא רואה'} את ההוצאות`);saveAccess();redraw();toast(t.checked?'הוא יראה את ההוצאות':'ההוצאות מוסתרות ממנו')}
  if(t.dataset.uf==='canadd'){if(t.checked)delete m.noAdd;else m.noAdd=true;ulog(`${nm}: ${t.checked?'יכול':'לא יכול'} להוסיף אירועים`);saveAccess();redraw();toast(t.checked?'מעכשיו יכול להוסיף אירועים':'הוספת אירועים כובתה')}
  if(t.dataset.uf==='on'){if(t.checked){delete m.off;ulog(`${nm}: הגישה הופעלה מחדש`);saveAccess();redraw();toast('הגישה הופעלה')}
   else{t.checked=true;confirmBox(`להשהות את הגישה של ${nm}? הוא לא יוכל להיכנס עד שתפעיל שוב. שום דבר לא נמחק.`,()=>{m.off=true;ulog(`${nm}: הגישה הושהתה`);saveAccess();redraw();toast('הגישה הושהתה')},null,'השהיה')}}});
@@ -881,7 +890,7 @@ function gImg(src,revoke){return new Promise((ok,bad)=>{const im=new Image();im.
 function gFit(im,side,max){const z=Math.min(1,side/im.naturalWidth,side/im.naturalHeight),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*z));cv.height=Math.max(1,Math.round(im.naturalHeight*z));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
  let q=0.85,d=cv.toDataURL('image/jpeg',q);while(d.length>max&&q>0.3){q-=0.1;d=cv.toDataURL('image/jpeg',q)}return{d,w:cv.width,h:cv.height}}
 const convQ={};let convP=null;
-function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-21';
+function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-22';
  const t=setTimeout(()=>{convP=null;f.remove();bad(new Error('timeout'))},30000);
  addEventListener('message',ev=>{if(ev.source!==f.contentWindow)return;const d=ev.data||{};if(d.ready){clearTimeout(t);ok(f);return}const q=convQ[d.id];if(!q)return;delete convQ[d.id];if(d.ok&&typeof d.url==='string'&&/^data:image\/jpeg;base64,/.test(d.url))q[0](d.url);else q[1](new Error('conv'))});
  document.body.append(f)});return convP}
@@ -950,7 +959,7 @@ function gEdit(who,id,done){const g0=id?gGet(who,id):null,g={name:'',phone:'',ci
    (S.pool[who]=S.pool[who]||{})[nid]=o;gPut('pool/'+who+'/g/'+nid,o);for(const pid of gone)gPut('pool/'+who+'/ph/'+pid,null);d.remove();toast(id?'הכרטיס עודכן':'המאבטח נוסף למאגר');gMergeSoon();if(done)done(nid);else gRedraw()}};
  const read=()=>{for(const el of d.querySelectorAll('[data-gf]'))g[el.dataset.gf]=el.value};
  draw();document.body.append(d);d.querySelector('[data-gf=name]').focus()}
-const gTagFields=g=>{const size=GSIZE.includes(g.size)?g.size:'',mus=g.mus!=null?!!g.mus:gTags(g).includes('מוסלמי'),o={size};if(S.role!=='contractor'||(S.access&&N(S.access.rulesV)>=11))o.tags=mus?['מוסלמי']:[];return o};
+const gTagFields=g=>{const size=GSIZE.includes(g.size)?g.size:'',mus=g.mus!=null?!!g.mus:gTags(g).includes('מוסלמי'),o={size};if(S.role!=='contractor'||(S.access&&N(S.access.rulesV)>=12))o.tags=mus?['מוסלמי']:[];return o};
 /* picker: tick guards from the pool */
 function gPick(whos,taken,done){const sel=new Set();let q='',sz='';const d=document.createElement('div');d.className='dlg';
  const list=()=>gAll().filter(x=>whos.includes(x.who)&&!taken.has(x.who+'|'+x.id)&&(!sz||gTags(x.g).includes(sz))&&(!q||((x.g.name||'')+' '+(x.g.city||'')+' '+(x.g.phone||'')).toLowerCase().includes(q)));
@@ -1040,7 +1049,8 @@ const ECATS=['מדים וציוד','מכשירי קשר','דלק ונסיעות'
 const EMETH=['אשראי','העברה בנקאית','מזומן','ביט / פייבוקס',"צ'ק"];
 const myPct=()=>{const v=N(S.settings&&S.settings.myShare);return v>0&&v<100?v:60};
 const expPct=()=>{const v=N(S.settings&&S.settings.expShare);return v>0&&v<100?v:50};
-const expVis=()=>S.role==='owner';
+const expVis=()=>S.role==='owner'||!!S.pexp;
+function roCalc(){const m=S.access&&S.access.team&&S.access.team[S.email];S.ro=S.role==='partner'&&!!(m&&m.ro);S.pexp=S.role==='partner'&&!!(m&&m.exp);document.body.classList.toggle('ro',S.ro);document.body.classList.toggle('expro',S.role!=='owner')}
 const ownerName=()=>(S.settings&&S.settings.ownerName||'').trim()||'חיים';
 const partnerName=()=>{const t=(S.access&&S.access.team)||{};const p=Object.values(t).find(m=>m&&m.role==='partner'&&(m.name||'').trim());return p?p.name.trim():'השותף'};
 const EBY=()=>[['owner',ownerName()],['partner',partnerName()],['biz','מחשבון העסק']];
@@ -1118,7 +1128,7 @@ function expEdit(id,base){const x0=id?S.exp[id]:null,x={date:today(),amt:'',d:''
  draw();document.body.append(d);d.querySelector('[data-ef=amt]').focus()}
 function expSettle(){const bal=expBalance();if(Math.abs(bal)<0.5)return;const from=bal>0?'partner':'owner',a=Math.abs(bal);
  confirmBox(`לרשום ש${from==='partner'?partnerName()+' העביר ל'+ownerName():ownerName()+' העביר ל'+partnerName()} ${ils(a)}? החוב יתאפס.`,()=>{const id=uid();expPut(id,{kind:'settle',from,amt:r2(a),date:today(),at:Date.now(),who:S.email||''});toast('ההחזר נרשם');vExp()},null,'רישום')}
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-exp],[data-act^=exp]');if(!t||!expVis()||!app.contains(t))return;ev.stopPropagation();
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-exp],[data-act^=exp]');if(!t||!expVis()||!app.contains(t))return;ev.stopPropagation();if(S.role!=='owner'&&t.dataset.act!=='expm')return;
  if(t.dataset.exp)return expEdit(t.dataset.exp);const a=t.dataset.act;
  if(a==='expnew')return expEdit(null);
  if(a==='expm'){S.expM=mShift(S.expM||ym(today()),+t.dataset.k);vExp();return}
@@ -1131,7 +1141,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-exp],[da
 function markNav(v){for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-current',String(b.dataset.v===v))}
 const MON=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
 function nav(v){if(S.view==='event'&&v!=='event'&&!S.leaving)return leaveGuard(()=>nav(v));S.view=v;if(v!=='event'){S.open=null;S.baseId=null}markNav(v==='event'?'events':v);render();scrollTo(0,0)}
-function render(){if(!S.ready)return;document.body.classList.toggle('mgr',VIEWER());document.body.classList.toggle('noexp',!expVis());if(S.view==='home'&&!VIEWER()){S.view='events';markNav('events')}S.clash=VIEWER()?{}:clashes();if(VIEWER())return S.view==='settings'?vMgrSet():S.mnew&&S.role==='manager'?vMgrNew():S.copen?vCrewEv():vCrew();({home:vHome,events:vEvents,people:vPeople,settings:vSettings,event:vEvent,exp:vExp})[S.view]()}
+function render(){if(!S.ready)return;roCalc();if(S.pexp&&typeof expWatch==='function'&&S.live)expWatch();document.body.classList.toggle('mgr',VIEWER());document.body.classList.toggle('noexp',!expVis());if(S.view==='home'&&!VIEWER()){S.view='events';markNav('events')}S.clash=VIEWER()?{}:clashes();if(VIEWER())return S.view==='settings'?vMgrSet():S.mnew&&S.role==='manager'?vMgrNew():S.copen?vCrewEv():vCrew();({home:vHome,events:vEvents,people:vPeople,settings:vSettings,event:vEvent,exp:vExp})[S.view]()}
 const evList=()=>Object.values(S.events).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
 function tag(s){return`<span class="tag t-${esc((s||'').split(' ')[0])}">${esc(s)}</span>`}
 function evName(e){return(e.client||'לקוח חדש')+(e.title?' · '+e.title:'')}
@@ -1582,7 +1592,7 @@ function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX
  ${S.role==='owner'||S.role==='partner'?`<p class="sub" style="margin:0 0 10px">מצב חיבור: ${S.live?'מסונכרן עם השרת':'עוד לא אושר מול השרת'} · אירועים ממנהל הצוות שממתינים לקליטה: ${S.ibOk?N(S.ibN):'לא נבדק'+(S.ibErr?' ('+esc(S.ibErr)+')':'')} · אירועים אצל מנהל הצוות: ${Object.keys(S.crew||{}).length}</p>`:''}
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}${S.role==='owner'||S.role==='partner'?'<button class="btn" data-act="mydev">חיבור מכשיר נוסף שלי</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-21</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-22</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -1769,8 +1779,8 @@ function crewSnapSave(){clearTimeout(crewSnapSave.t);crewSnapSave.t=setTimeout((
 let bootRole=null;try{const r=JSON.parse(localStorage.getItem('apex.role')||'null');bootRole=r&&r.role;if(r){S.role=r.role;S.email=r.email||''}}catch(_){}
 if(bootRole==='manager'||bootRole==='contractor'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
 else (()=>{try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(s&&s.events){for(const[k,v]of Object.entries(s.events))S.events[k]=fix({...v,id:k});for(const[k,v]of Object.entries(s.people||{}))S.people[k]=normP({id:k,name:'',role:'מאבטח',phone:'',note:'',...v});S.settings={...DEF,...(s.settings||{})};S.ready=true;setSave('מתחבר…');render()}}catch(_){}})();
-window.APEX_START=(d,info)=>{db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
- if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-21',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
+window.APEX_START=(d,info)=>{{const RO=p=>{try{roCalc()}catch(_){}return S.ro&&!/^seen\//.test(String(p))},_doc=d.doc,_send=d.send,_drop=d.drop;d.doc=p=>{const o=_doc(p);return{...o,set:x=>RO(p)?Promise.resolve():o.set(x),delete:()=>RO(p)?Promise.resolve():o.delete()}};if(_send)d.send=(p,x)=>RO(p)?Promise.resolve():_send(p,x);if(_drop)d.drop=p=>RO(p)?Promise.resolve():_drop(p)}db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
+ if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-22',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
  if(S.role==='owner'&&db.qcol)db.qcol('seen').onSnapshot(snap=>{const o={};for(const x of snap.docs)o[x.id]=x.data();const ch=JSON.stringify(o)!==JSON.stringify(S.seen);S.seen=o;if(ch&&S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
  if(S.role==='manager'||S.role==='contractor'){S.events={};S.people={};
   db.collection(S.role==='contractor'?'cx/'+S.email+'/ev':'crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));

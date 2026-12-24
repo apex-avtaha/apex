@@ -63,6 +63,7 @@ service cloud.firestore {
       return me().role;
     }
     function isPartner() { return inTeam() && teamRole() == 'partner'; }
+    function canEdit() { return isPartner() && me().get('ro', false) != true; }
     function isManager() { return inTeam() && teamRole() == 'manager'; }
     function isContractor() { return inTeam() && teamRole() == 'contractor'; }
 
@@ -70,19 +71,29 @@ service cloud.firestore {
       allow read, write: if isOwner();
     }
     match /apex/main/events/{id} {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
     }
     match /apex/main/hist/{id} {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
     }
     match /apex/main/people/{id} {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
     }
     match /apex/main/settings/main {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
     }
     match /apex/main/settings/access {
       allow read: if isPartner();
+    }
+    match /apex/main/exp/{id} {
+      allow read: if isPartner() && me().get('exp', false) == true;
+    }
+    match /apex/main/expimg/{id} {
+      allow read: if isPartner() && me().get('exp', false) == true;
     }
     match /apex/main/members/{who} {
       allow read: if signed() && request.auth.token.email == who;
@@ -96,7 +107,7 @@ service cloud.firestore {
     }
     match /apex/main/crew/{id} {
       allow read: if isManager() || isPartner();
-      allow write: if isPartner();
+      allow write: if canEdit();
     }
     match /apex/main/inbox/{id} {
       allow create: if isManager() && me().get('noAdd', false) != true
@@ -111,11 +122,13 @@ service cloud.firestore {
         && request.resource.data.guards is int && request.resource.data.guards >= 0 && request.resource.data.guards <= 500
         && request.resource.data.armed is int && request.resource.data.armed >= 0 && request.resource.data.armed <= 500;
       allow read: if isManager() && resource.data.by == request.auth.token.email;
-      allow read, delete: if isPartner();
+      allow read: if isPartner();
+      allow delete: if canEdit();
     }
     match /apex/main/cx/{who}/ev/{id} {
       allow read: if isContractor() && request.auth.token.email == who;
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
     }
     function okGuard(d) {
       return d.keys().hasOnly(['name','phone','city','car','height','size','tags','photo','face','photos','notes','at'])
@@ -133,12 +146,14 @@ service cloud.firestore {
         && d.at is int;
     }
     match /apex/main/pool/{who}/g/{id} {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
       allow read, delete: if isContractor() && request.auth.token.email == who;
       allow create, update: if isContractor() && request.auth.token.email == who && okGuard(request.resource.data);
     }
     match /apex/main/pool/{who}/ph/{id} {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
       allow read, delete: if isContractor() && request.auth.token.email == who;
       allow create, update: if isContractor() && request.auth.token.email == who
         && request.resource.data.keys().hasOnly(['d','at'])
@@ -146,7 +161,8 @@ service cloud.firestore {
         && request.resource.data.at is int;
     }
     match /apex/main/pool/{who}/as/{id} {
-      allow read, write: if isPartner();
+      allow read: if isPartner();
+      allow write: if canEdit();
       allow read, delete: if isContractor() && request.auth.token.email == who;
       allow create, update: if isContractor() && request.auth.token.email == who
         && exists(/databases/$(database)/documents/apex/main/cx/$(who)/ev/$(id))
