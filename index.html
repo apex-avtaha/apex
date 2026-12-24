@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-hqaeg04jXaUWIrlUPdcWy1XdmKadYfvb1qJljmA1Zgo=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-TgIlbPMBE8KYqWfmneoQKDMimQ54dBEe77bSj9sWnkU=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -305,6 +305,7 @@ details.dsec[open]>summary{margin-bottom:12px}
 #r-staff{display:flex;flex-direction:column;gap:10px}
 
 .noexp .nexp{display:none}
+.hxp{display:block;width:100%;text-align:start;background:rgba(255,255,255,.08);border:0;border-radius:10px;color:inherit;font:inherit;font-size:13px;opacity:.9;padding:8px 10px;margin:10px 0 0;cursor:pointer}
 .dsub{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 12px;background:var(--soft)}.dsub>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dsub>summary::-webkit-details-marker{display:none}.dsub[open]>summary{margin-bottom:10px}
 .xlist{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}.xlist .sline>b{flex:none}
 
@@ -672,7 +673,7 @@ function inboxImport(docs){for(const x of docs){const id=x.id,d=x.data()||{};
   setTimeout(()=>db.doc('inbox/'+id).delete().catch(()=>{}),2500)}}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-24</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-25</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast],[data-cfilt]');if(!b)return;ev.stopPropagation();
  if(b.dataset.cfilt!==undefined){S.cfilt=b.dataset.cfilt;render();return}
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
@@ -692,7 +693,7 @@ function syncMembers(){if(!db||S.role!=='owner'||!S.access)return;const tm=S.acc
  for(const em of S.access.gone||[])if(!tm[em])db.doc('members/'+em).delete().catch(()=>{})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<2)return'עכשיו';if(m<60)return`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?'לפני שעה':`לפני ${h} שעות`;const d=Math.round(h/24);return d===1?'אתמול':`לפני ${d} ימים`};
 const dtS=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-24')return['גרסה ישנה','wait'];return['פעיל','ok']}
+function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-25')return['גרסה ישנה','wait'];return['פעיל','ok']}
 const UFILT=[['','הכל'],['partner','שותפים'],['manager','מנהלי צוות'],['contractor','קבלנים'],['off','מושהים'],['wait','לא נכנסו / גרסה ישנה']];
 const uShow=(em,m)=>{const f=S.uf||'',q=(S.uq||'').trim().toLowerCase(),st=uState(em,m)[1];
  if(f==='off'&&!m.off)return false;if(f==='wait'&&st!=='wait')return false;if(f&&f!=='off'&&f!=='wait'&&m.role!==f)return false;
@@ -708,9 +709,9 @@ function uCard(em,m){const[stL,stC]=uState(em,m),s=S.seen&&S.seen[em],op=S.uopen
   ${m.role==='contractor'?`<label class="f">החברה<select data-act2="upid">${coOpts(m.pid)}</select></label>`:''}
   <label class="f wide">הערה פנימית (רק אתה רואה)<input data-uf="note" value="${esc(m.note||'')}" autocomplete="off"></label></div>
   <div class="utog"><label class="inl"><input type="checkbox" data-uf="on" ${m.off?'':'checked'}> <span><b>גישה פעילה</b><small>כיבוי משהה את הגישה מיד, בלי למחוק. אפשר להפעיל שוב בכל רגע.</small></span></label>
-  ${m.role==='partner'?`<label class="inl"><input type="checkbox" data-uf="canedit" ${m.ro?'':'checked'}> <span><b>יכול לשנות</b><small>כבוי: רואה הכל כמוך, אבל לא יכול לשנות, להוסיף או למחוק כלום.</small></span></label>${m.ro?`<label class="inl"><input type="checkbox" data-uf="canstaff" ${m.staff?'checked':''}> <span><b>מכניס מאבטחים ומשבץ</b><small>יכול לבנות כרטיס לכל מאבטח במאגר, לשבץ באירועים ולרשום כמה שילם לכל אחד. את שאר הפרטים, המחירים והסטטוס הוא לא יכול לשנות.</small></span></label>`:''}<label class="inl"><input type="checkbox" data-uf="canexp" ${m.exp?'checked':''}> <span><b>רואה את הוצאות העסק</b><small>צפייה בלבד. כבוי: מסך ההוצאות מוסתר ממנו.</small></span></label>`:''}
+  ${m.role==='partner'?`<label class="inl"><input type="checkbox" data-uf="canedit" ${m.ro?'':'checked'}> <span><b>יכול לשנות</b><small>כבוי: רואה הכל כמוך, אבל לא יכול לשנות, להוסיף או למחוק כלום.</small></span></label>${m.ro?`<label class="inl"><input type="checkbox" data-uf="canstaff" ${m.staff?'checked':''}> <span><b>מכניס מאבטחים ומשבץ</b><small>רואה הכל, כולל הוצאות העסק והרווחים. משנה רק כרטיסי מאבטחים, שיבוץ באירועים וכמה שילם לכל אחד.</small></span></label>`:''}<label class="inl"><input type="checkbox" data-uf="canexp" ${m.exp?'checked':''}> <span><b>רואה את הוצאות העסק</b><small>צפייה בלבד. כבוי: מסך ההוצאות מוסתר ממנו.</small></span></label>`:''}
   ${m.role==='manager'?`<label class="inl"><input type="checkbox" data-uf="canadd" ${m.noAdd?'':'checked'}> <span><b>יכול להוסיף אירועים</b><small>אירוע שהוא מוסיף מגיע אליך בסטטוס פנייה, ואתה מתמחר ומאשר.</small></span></label>`:''}</div>
-  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-24'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
+  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-25'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
   <div class="bar" style="margin:0"><button class="btn sm pri" data-act="uinv">הזמנה בוואטסאפ</button><button class="btn sm" data-act="ucopy">העתקת ההזמנה</button><button class="btn sm" data-act="umail">הזמנה במייל</button><button class="btn sm danger" data-act="urm">הסרה</button></div></div>`:''}</div>`}
 function usersPanel(){const a=S.access||{},all=Object.entries(a.team||{}).sort((x,y)=>(!!x[1].off-!!y[1].off)||(['partner','manager','contractor'].indexOf(x[1].role)-['partner','manager','contractor'].indexOf(y[1].role))||(x[1].name||'').localeCompare(y[1].name||''));
  const cnt=r=>all.filter(([,m])=>m.role===r&&!m.off).length,off=all.filter(([,m])=>m.off).length,wait=all.filter(([em,m])=>uState(em,m)[1]==='wait').length;
@@ -753,7 +754,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(S.role!=='owner'||!
  if(t.dataset.uf==='name'){const v=t.value.trim();if(!v){t.value=m.name||'';toast('צריך שם',1);return}if(v!==m.name){ulog(`${m.name||em} שונה ל${v}`);m.name=v;saveAccess();redraw()}}
  if(t.dataset.uf==='note'){m.note=t.value.trim().slice(0,300);saveAccess()}
  if(t.dataset.uf==='canedit'){if(t.checked)delete m.ro;else m.ro=true;ulog(`${nm}: ${t.checked?'יכול לשנות':'צפייה בלבד'}`);saveAccess();redraw();toast(t.checked?'עכשיו הוא יכול לשנות':'עכשיו הוא רואה הכל ולא יכול לשנות')}
- if(t.dataset.uf==='canstaff'){if(t.checked)m.staff=true;else delete m.staff;ulog(`${nm}: ${t.checked?'מכניס מאבטחים ומשבץ':'בלי שיבוץ'}`);saveAccess();redraw();toast(t.checked?'הוא יוכל להכניס מאבטחים ולשבץ':'השיבוץ נסגר לו')}
+ if(t.dataset.uf==='canstaff'){if(t.checked){m.staff=true;m.exp=true}else delete m.staff;ulog(`${nm}: ${t.checked?'מכניס מאבטחים ומשבץ':'בלי שיבוץ'}`);saveAccess();redraw();toast(t.checked?'הוא יוכל להכניס מאבטחים ולשבץ':'השיבוץ נסגר לו')}
  if(t.dataset.uf==='canexp'){if(t.checked)m.exp=true;else delete m.exp;ulog(`${nm}: ${t.checked?'רואה':'לא רואה'} את ההוצאות`);saveAccess();redraw();toast(t.checked?'הוא יראה את ההוצאות':'ההוצאות מוסתרות ממנו')}
  if(t.dataset.uf==='canadd'){if(t.checked)delete m.noAdd;else m.noAdd=true;ulog(`${nm}: ${t.checked?'יכול':'לא יכול'} להוסיף אירועים`);saveAccess();redraw();toast(t.checked?'מעכשיו יכול להוסיף אירועים':'הוספת אירועים כובתה')}
  if(t.dataset.uf==='on'){if(t.checked){delete m.off;ulog(`${nm}: הגישה הופעלה מחדש`);saveAccess();redraw();toast('הגישה הופעלה')}
@@ -916,7 +917,7 @@ function gImg(src,revoke){return new Promise((ok,bad)=>{const im=new Image();im.
 function gFit(im,side,max){const z=Math.min(1,side/im.naturalWidth,side/im.naturalHeight),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*z));cv.height=Math.max(1,Math.round(im.naturalHeight*z));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
  let q=0.85,d=cv.toDataURL('image/jpeg',q);while(d.length>max&&q>0.3){q-=0.1;d=cv.toDataURL('image/jpeg',q)}return{d,w:cv.width,h:cv.height}}
 const convQ={};let convP=null;
-function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-24';
+function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-25';
  const t=setTimeout(()=>{convP=null;f.remove();bad(new Error('timeout'))},30000);
  addEventListener('message',ev=>{if(ev.source!==f.contentWindow)return;const d=ev.data||{};if(d.ready){clearTimeout(t);ok(f);return}const q=convQ[d.id];if(!q)return;delete convQ[d.id];if(d.ok&&typeof d.url==='string'&&/^data:image\/jpeg;base64,/.test(d.url))q[0](d.url);else q[1](new Error('conv'))});
  document.body.append(f)});return convP}
@@ -1076,7 +1077,7 @@ const EMETH=['אשראי','העברה בנקאית','מזומן','ביט / פי�
 const myPct=()=>{const v=N(S.settings&&S.settings.myShare);return v>0&&v<100?v:60};
 const expPct=()=>{const v=N(S.settings&&S.settings.expShare);return v>0&&v<100?v:50};
 const expVis=()=>S.role==='owner'||!!S.pexp;
-function roCalc(){const m=S.access&&S.access.team&&S.access.team[S.email];S.ro=S.role==='partner'&&!!(m&&m.ro);S.staffOK=S.ro&&!!(m&&m.staff);document.body.classList.toggle('rostaff',!!S.staffOK);S.pexp=S.role==='partner'&&!!(m&&m.exp);document.body.classList.toggle('ro',S.ro);document.body.classList.toggle('expro',S.role!=='owner')}
+function roCalc(){const m=S.access&&S.access.team&&S.access.team[S.email];S.ro=S.role==='partner'&&!!(m&&m.ro);S.staffOK=S.ro&&!!(m&&m.staff);document.body.classList.toggle('rostaff',!!S.staffOK);S.pexp=S.role==='partner'&&!!(m&&(m.exp||m.staff));document.body.classList.toggle('ro',S.ro);document.body.classList.toggle('expro',S.role!=='owner')}
 const ownerName=()=>(S.settings&&S.settings.ownerName||'').trim()||'חיים';
 const partnerName=()=>{const t=(S.access&&S.access.team)||{};const p=Object.values(t).find(m=>m&&m.role==='partner'&&(m.name||'').trim());return p?p.name.trim():'השותף'};
 const EBY=()=>[['owner',ownerName()],['partner',partnerName()],['biz','מחשבון העסק']];
@@ -1093,7 +1094,7 @@ function expBalance(){const my=expPct()/100;let b=0;
  for(const x of expAll()){const a=N(x.amt);if(x.kind==='settle'){b+=x.from==='partner'?-a:a;continue}
   if(x.by==='owner')b+=a*(1-my);else if(x.by==='partner')b-=a*my}
  return r2(b)}
-function evProfitMonth(m){let p=0,n=0;for(const e of Object.values(S.events)){if(e.saved===false||e.status==='בוטל'||ym(e.date)!==m)continue;p+=calc(e).profit;n++}return{p:r2(p),n}}
+function evProfitMonth(m){let p=0,n=0;for(const e of Object.values(S.events)){if(e.saved===false||e.status==='בוטל'||!done(e)||ym(e.date)!==m)continue;p+=calc(e).profit;n++}return{p:r2(p),n}}
 function expDue(m){const L=expReal(),seen=new Set(L.filter(x=>ym(x.date)===m).map(x=>x.series||x.id)),last={};
  for(const x of L){if(!x.rec)continue;const k=x.series||x.id;if(ym(x.date)>=m)continue;if(!last[k]||x.date>last[k].date)last[k]=x}
  return Object.values(last).filter(x=>!seen.has(x.series||x.id)).sort((a,b)=>(a.d||'').localeCompare(b.d||''))}
@@ -1102,7 +1103,7 @@ const mShift=(m,k)=>{const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-
 function expRow(x){const P=(x.rcpt||[]).filter(p=>okImg(p&&p.t));
  return`<button class="ev" data-exp="${esc(x.id)}"><span class="dt">${x.date?`<b>${pd(x.date).getDate()}</b><small>${MON[pd(x.date).getMonth()]}</small>`:'<small>אין<br>תאריך</small>'}</span>
  <span class="evm"><b>${esc(x.d||x.cat||'הוצאה')}</b><small>${esc([x.cat,x.m].filter(Boolean).join(' · '))}</small><span class="chips"><span class="tag">שילם: ${esc(byName(x.by))}</span>${x.rec?'<span class="tag">קבועה כל חודש</span>':''}${P.length?`<span class="tag full">${P.length===1?'קבלה מצורפת':P.length+' קבלות'}</span>`:'<span class="tag miss">בלי קבלה</span>'}</span></span>
- <span class="eva"><b class="num">${ils(N(x.amt))}</b></span></button>`}
+ <span class="eva"><b class="num">${ils(N(x.amt))}</b><small>${expPct()===50?`${ils(r2(N(x.amt)/2))} לכל אחד`:`${esc(ownerName())} ${ils(r2(N(x.amt)*expPct()/100))}`}</small></span></button>`}
 function vExp(){if(!expVis()){S.view='home';return render()}const t=today(),m=S.expM||ym(t);S.expM=m;
  const L=expReal().filter(x=>ym(x.date)===m).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||N(b.at)-N(a.at));
  const tot=r2(L.reduce((s,x)=>s+N(x.amt),0)),ev=evProfitMonth(m),net=r2(ev.p-tot),my=myPct(),ex=expPct(),bal=expBalance(),due=expDue(m),mine=r2(ev.p*my/100-tot*ex/100),his=r2(ev.p*(100-my)/100-tot*(100-ex)/100);
@@ -1112,7 +1113,7 @@ function vExp(){if(!expVis()){S.view='home';return render()}const t=today(),m=S.
  app.innerHTML=`<div class="phead"><h1>הוצאות העסק</h1><button class="btn pri" data-act="expnew">+ הוצאה</button></div>
  <div class="mnav"><button class="btn sm" data-act="expm" data-k="-1" aria-label="החודש הקודם">›</button><b>${esc(mName(m))}</b><button class="btn sm" data-act="expm" data-k="1" aria-label="החודש הבא" ${m>=ym(t)?'disabled':''}>‹</button></div>
  <div class="tots"><div><span>הוצאות</span><b class="num">${ils(tot)}</b></div><div><span>רווח מאירועים · ${ev.n}</span><b class="num">${ils(ev.p)}</b></div><div><span>רווח אחרי הוצאות</span><b class="num ${net<0?'neg':'pos'}">${ils(net)}</b></div></div>
- <p class="sub" style="margin:0 0 12px">אחרי הוצאות: ${esc(ownerName())} ${ils(mine)} · ${esc(partnerName())} ${ils(his)}. הרווח מאירועים מתחלק ${my}/${100-my}, וההוצאות ${ex}/${100-ex}.</p>
+ <div class="note" style="margin:0 0 12px"><p style="margin:0"><b>${ex===50?'כל ההוצאות מתחלקות חצי חצי':'ההוצאות מתחלקות '+ex+'/'+(100-ex)}${S.role==='partner'?' בינך לבין '+esc(ownerName()):' בין '+esc(ownerName())+' ל'+esc(partnerName())}.</b> החודש: ${esc(ownerName())} ${ils(r2(tot*ex/100))} · ${esc(partnerName())} ${ils(r2(tot*(100-ex)/100))}.</p><p style="margin:6px 0 0">רווח אחרי הוצאות: ${esc(ownerName())} ${ils(mine)} · ${esc(partnerName())} ${ils(his)}. הרווח מאירועים מתחלק ${my}/${100-my} ונספר מאירועים סגורים ובוצעו.</p></div>
  <section class="panel"><h2>התחשבנות בין השותפים</h2><p style="margin:0 0 6px;font-size:17px"><b>${Math.abs(bal)<0.5?'אין חוב פתוח ביניכם.':bal>0?`${esc(partnerName())} חייב ל${esc(ownerName())} ${ils(bal)}`:`${esc(ownerName())} חייב ל${esc(partnerName())} ${ils(-bal)}`}</b></p>
  <p class="sub" style="margin:0">כל הוצאה מתחלקת ${ex}/${100-ex}. מי ששילם מכיסו מקבל בחזרה את החלק של השני. הוצאות שיצאו מחשבון העסק לא נכנסות להתחשבנות. החישוב כולל את כל החודשים.</p>
  ${Math.abs(bal)>=0.5?`<div class="bar" style="margin:10px 0 0"><button class="btn sm" data-act="expsettle">סימון שהחוב הוחזר</button></div>`:''}
@@ -1253,10 +1254,11 @@ function vHome(){
 }
 function vEvents(){const t=today(),ym=t.slice(0,7);let mProf=0,recv=0,owe=0;
  for(const e of evList()){if(e.status==='בוטל'||e.saved===false)continue;const c=calc(e);if((e.date||'').slice(0,7)===ym&&done(e))mProf+=c.profit;if(done(e)&&(e.date||'')<=t){if(c.recv>0.5)recv+=c.recv;if(c.owe>0.5)owe+=c.owe}}
- const mName=new Date().toLocaleDateString('he-IL',{month:'long'});
+ const mName=new Date().toLocaleDateString('he-IL',{month:'long'});const xv=expVis(),xTot=xv?r2(expReal().filter(x=>(x.date||'').slice(0,7)===ym).reduce((a,x)=>a+N(x.amt),0)):0,my=myPct(),ex=expPct(),IP=S.role==='partner',net=r2(mProf-xTot),mine=r2(mProf*my/100-xTot*ex/100),his=r2(mProf*(100-my)/100-xTot*(100-ex)/100);
  app.innerHTML=`<section class="hero" style="margin:0 0 14px"><p class="hd">${esc(wday(t))}, ${dmy(t)}</p>
- <div class="heroin"><div><span>רווח ב${esc(mName)}</span><b class="num${mProf<0?' neg':''}">${ils(Math.round(mProf))}</b></div><div><span>החלק שלך (60%)</span><b class="num sm">${ils(Math.round(mProf*0.6))}</b></div></div>
- <div class="kp"><div class="k${recv>0.5?' hot':''}"><span>לגבות מלקוחות</span><b>${ils(Math.round(recv))}</b></div><div class="k"><span>לשלם לצוות</span><b>${ils(Math.round(owe))}</b></div><div class="k"><span>לנועם (40%)</span><b>${ils(Math.round(mProf*0.4))}</b></div></div></section>
+ <div class="heroin"><div><span>${xv?'רווח נקי':'רווח'} ב${esc(mName)}</span><b class="num${net<0?' neg':''}">${ils(Math.round(net))}</b></div><div><span>החלק שלך</span><b class="num sm">${ils(Math.round(IP?his:mine))}</b></div></div>
+ ${xv?`<button class="hxp" data-v="exp">רווח מאירועים ${ils(Math.round(mProf))} פחות הוצאות העסק ${ils(Math.round(xTot))}. הרווח ${my}/${100-my}, ההוצאות ${ex}/${100-ex}.</button>`:''}
+ <div class="kp"><div class="k${recv>0.5?' hot':''}"><span>לגבות מלקוחות</span><b>${ils(Math.round(recv))}</b></div><div class="k"><span>לשלם לצוות</span><b>${ils(Math.round(owe))}</b></div><div class="k"><span>ל${esc(IP?ownerName():partnerName())}</span><b>${ils(Math.round(IP?mine:his))}</b></div></div></section>
  <div class="segs" style="margin:0 0 10px" role="group" aria-label="תצוגה"><button class="seg" data-act="etop" data-t="" aria-pressed="${S.etop!=='hist'}">אירועים</button><button class="seg" data-act="etop" data-t="hist" aria-pressed="${S.etop==='hist'}">היסטוריה (${Object.keys(S.hist||{}).length})</button></div>
  <input id="q" type="search" placeholder="חיפוש לקוח, אירוע או מקום" aria-label="חיפוש אירועים" value="${esc(S.filter)}">
  <div id="evt"></div>`;
@@ -1618,7 +1620,7 @@ function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX
  ${S.role==='owner'||S.role==='partner'?`<p class="sub" style="margin:0 0 10px">מצב חיבור: ${S.live?'מסונכרן עם השרת':'עוד לא אושר מול השרת'} · אירועים ממנהל הצוות שממתינים לקליטה: ${S.ibOk?N(S.ibN):'לא נבדק'+(S.ibErr?' ('+esc(S.ibErr)+')':'')} · אירועים אצל מנהל הצוות: ${Object.keys(S.crew||{}).length}</p>`:''}
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}${S.role==='owner'||S.role==='partner'?'<button class="btn" data-act="mydev">חיבור מכשיר נוסף שלי</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-24</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-25</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -1808,7 +1810,7 @@ let bootRole=null;try{const r=JSON.parse(localStorage.getItem('apex.role')||'nul
 if(bootRole==='manager'||bootRole==='contractor'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
 else (()=>{try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(s&&s.events){for(const[k,v]of Object.entries(s.events))S.events[k]=fix({...v,id:k});for(const[k,v]of Object.entries(s.people||{}))S.people[k]=normP({id:k,name:'',role:'מאבטח',phone:'',note:'',...v});S.settings={...DEF,...(s.settings||{})};S.ready=true;setSave('מתחבר…');render()}}catch(_){}})();
 window.APEX_START=(d,info)=>{{const RO=p=>{try{roCalc()}catch(_){}const q=String(p);return S.ro&&!/^seen\//.test(q)&&!(S.staffOK&&(/^events\//.test(q)||/^pool\//.test(q)))},_doc=d.doc,_send=d.send,_drop=d.drop;d.doc=p=>{const o=_doc(p);return{...o,set:x=>RO(p)?Promise.resolve():(S.ro&&/^events\//.test(String(p))?(o.upd?o.upd({staff:x.staff||[],paid:x.paid||{}}):Promise.resolve()):o.set(x)),delete:()=>RO(p)||(S.ro&&/^events\//.test(String(p)))?Promise.resolve():o.delete()}};if(_send)d.send=(p,x)=>RO(p)?Promise.resolve():_send(p,x);if(_drop)d.drop=p=>RO(p)?Promise.resolve():_drop(p)}db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
- if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-24',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
+ if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-25',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
  if(S.role==='owner'&&db.qcol)db.qcol('seen').onSnapshot(snap=>{const o={};for(const x of snap.docs)o[x.id]=x.data();const ch=JSON.stringify(o)!==JSON.stringify(S.seen);S.seen=o;if(ch&&S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
  if(S.role==='manager'||S.role==='contractor'){S.events={};S.people={};
   db.collection(S.role==='contractor'?'cx/'+S.email+'/ev':'crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));

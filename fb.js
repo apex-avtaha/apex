@@ -92,10 +92,10 @@ service cloud.firestore {
       allow read: if isPartner();
     }
     match /apex/main/exp/{id} {
-      allow read: if isPartner() && me().get('exp', false) == true;
+      allow read: if isPartner() && (me().get('exp', false) == true || me().get('staff', false) == true);
     }
     match /apex/main/expimg/{id} {
-      allow read: if isPartner() && me().get('exp', false) == true;
+      allow read: if isPartner() && (me().get('exp', false) == true || me().get('staff', false) == true);
     }
     match /apex/main/members/{who} {
       allow read: if signed() && request.auth.token.email == who;
