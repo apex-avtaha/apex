@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-kh86cm2lOrUtEbQE5VG+/HaZ2H6c6DX7iBuS9JuAvTw=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-GK9cUrxCuTl1+ZAH5Xw3Gt2UHA9BcTrpvvfZs+Foqb8=' 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' https://apis.google.com https://www.gstatic.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -306,11 +306,12 @@ details.dsec[open]>summary{margin-bottom:12px}
 #r-staff{display:flex;flex-direction:column;gap:10px}
 
 .noexp .nexp{display:none}
+.pline .pby{flex:1 1 100%;font-size:14px;margin-top:4px}.rbx{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.rbx h3{margin:0 0 8px}.pline .pn small{display:block;font-weight:400;opacity:.75;font-size:13px}
 .hxp{display:block;width:100%;text-align:start;background:rgba(255,255,255,.08);border:0;border-radius:10px;color:inherit;font:inherit;font-size:13px;opacity:.9;padding:8px 10px;margin:10px 0 0;cursor:pointer}
 .dsub{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 12px;background:var(--soft)}.dsub>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dsub>summary::-webkit-details-marker{display:none}.dsub[open]>summary{margin-bottom:10px}
 .xlist{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}.xlist .sline>b{flex:none}
 
-.ro .fab,.ro [data-act=save],.ro [data-act=delete],.ro .savebar,.ro [data-act=stset],.ro [data-act=stnext],.ro [data-act=cpaid],.ro [data-act=cpart],.ro [data-act=paycash],.ro [data-act=pmode],.ro #ppart,.ro .pmeth,.ro [data-ptog],.ro [data-pfix],.ro [data-pin],.ro [data-add],.ro [data-g=opick],.ro [data-g=onew],.ro [data-g=new],.ro [data-gy],.ro [data-gdel],.ro [data-drm],.ro [data-dst],.ro .x,.ro [data-act=addperson],.ro [data-act=radios],.ro [data-act=checked],.ro [data-act=xadd],.ro [data-act=otadd],.ro [data-otrm],.ro [data-xrm]{display:none!important}
+.ro .fab,.ro [data-act=save],.ro [data-act=delete],.ro .savebar,.ro [data-act=stset],.ro [data-act=stnext],.ro [data-act=cpaid],.ro [data-act=cpart],.ro [data-act=paycash],.ro [data-act=pmode],.ro #ppart,.ro .pmeth,.ro [data-ptog],.ro [data-pfix],.ro [data-pin],.ro [data-add],.ro [data-g=opick],.ro [data-g=onew],.ro [data-g=new],.ro [data-gy],.ro [data-gdel],.ro [data-drm],.ro [data-dst],.ro .x,.ro [data-act=addperson],.ro [data-act=radios],.ro [data-act=checked],.ro [data-act=xadd],.ro [data-rbok],.ro [data-rbun],.ro [data-act=otadd],.ro [data-otrm],.ro [data-xrm]{display:none!important}
 .ro input:not([type=search]),.ro select,.ro textarea{pointer-events:none;opacity:.85}
 .ro .sst{pointer-events:none}
 .expro [data-act=expnew],.expro [data-act=exprec],.expro [data-act=expsettle],.expro [data-act=expstop],.expro [data-act=expunsettle]{display:none!important}
@@ -318,6 +319,7 @@ details.dsec[open]>summary{margin-bottom:12px}
 body.ro.rostaff [data-g=opick],body.ro.rostaff [data-g=onew],body.ro.rostaff [data-g=new],body.ro.rostaff [data-gy],body.ro.rostaff [data-gdel],body.ro.rostaff [data-drm],body.ro.rostaff [data-dst],body.ro.rostaff [data-ptog],body.ro.rostaff [data-pfix],body.ro.rostaff [data-act=paycash]{display:inline-flex!important}
 body.ro.rostaff .gdlg:not([data-arr=extras]) input,body.ro.rostaff .gdlg:not([data-arr=extras]) select,body.ro.rostaff .gdlg:not([data-arr=extras]) textarea,body.ro.rostaff #gq{pointer-events:auto;opacity:1}
 body.ro.rostaff .sst{pointer-events:auto}
+body.ro.rostaff select.pby{pointer-events:auto;opacity:1}
 .rost{display:none}.rostaff .rost{display:inline}
 
 
@@ -495,7 +497,8 @@ function calc(e){
  const act=e.status==='סגור';const unconf=act?e.staff.filter(r=>live(r)&&(!r.st||r.st==='ממתין')):[];const cant=act?e.staff.filter(r=>(r.n||'').trim()&&r.st==='לא יכול'):[];
  const noRate=SR.filter(r=>r.t===''||r.t==null).length;
  const target=N(st.margin)<100?cost/(1-N(st.margin)/100):0;
- return{OT,base,bySize,unconf,cant,H,net,vat,gross,staffCost,est,exCost,cost,profit,margin:net?profit/net*100:0,got,paid,due,recv:gross-got,owe:due-paid,named,missing:Math.max(0,g-named),noRate,pay,target,mgr:e.staff.find(isMgr)}
+ const RB=rbCalc(e);
+ return{RB,rbOpen:['owner','partner'].filter(k=>RB[k].open),OT,base,bySize,unconf,cant,H,net,vat,gross,staffCost,est,exCost,cost,profit,margin:net?profit/net*100:0,got,paid,due,recv:gross-got,owe:due-paid,named,missing:Math.max(0,g-named),noRate,pay,target,mgr:e.staff.find(isMgr)}
 }
 
 /* ---------- staffing checks: double booking across events, hours per guard ---------- */
@@ -576,6 +579,10 @@ function otDlg(e,i){const o=e.ot[i];if(!o)return;const d=document.createElement(
  const after=()=>{drawOt(e);drawPay(e);refresh(e)};
  const close=()=>{d.remove();if(!N(o.h)){const k=e.ot.indexOf(o);if(k>=0){e.ot.splice(k,1);saveEv(e)}}after()};
  draw();d.addEventListener('click',ev=>{if(ev.target===d)close()});document.body.append(d)}
+/* ---------- who put money on the event, and who gets it back ---------- */
+const defBy=()=>S.role==='partner'?'partner':'owner';
+const PBY=()=>[['owner',ownerName()],['partner',partnerName()],['biz','חשבון העסק']];
+function rbCalc(e){const R={};for(const k of['owner','partner']){let out=0,inn=0;for(const v of Object.values(e.paid||{}))if(v.by===k)out+=N(v.amt);for(const p of e.inPay||[])if((p.to||'biz')===k)inn+=N(p.amt);const net=r2(out-inn),b=(e.rb||{})[k],back=b?N(b.amt):0;R[k]={out:r2(out),inn:r2(inn),net,back,open:net>0.5&&Math.abs(net-back)>0.5}}return R}
 function payables(e){
  const m=new Map();const add=(k,amt,unk,what)=>{const c=m.get(k)||{who:k,due:0,unk:0,what:[]};c.due+=amt;c.unk+=unk;if(what&&!c.what.includes(what))c.what.push(what);m.set(k,c)};
  for(const r of e.staff){if(r.st==='לא יכול')continue;const k=payee(r);add(k,N(r.t),r.t===''||r.t==null?1:0,r.src&&r.src!=='ישיר'?((r.n||'').trim()||r.role):r.role);if(N(r.r)&&N(r.h)){const c=m.get(k);c.det=c.det||{};const dk=r.role+'|'+N(r.h)+'|'+N(r.r);c.det[dk]=(c.det[dk]||0)+1}}
@@ -706,7 +713,7 @@ function inboxImport(docs){for(const x of docs){const id=x.id,d=x.data()||{};
   setTimeout(()=>db.doc('inbox/'+id).delete().catch(()=>{}),2500)}}
 function vMgrSet(){const m=S.access&&S.access.team&&S.access.team[S.email];
  app.innerHTML=`<div class="phead"><h1>החשבון שלי</h1></div><section class="panel"><p style="margin-top:0">מחובר בתור <b dir="ltr">${esc(S.email)}</b>${m&&m.name?` (${esc(m.name)})`:''}.</p>
- <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-28</p></section>`}
+ <div class="bar"><button class="btn" data-v="home">חזרה לאירועים</button><button class="btn danger" data-act="signout">יציאה מהחשבון</button></div><p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.27-1</p></section>`}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-copen],[data-act=cback],[data-act=cpast],[data-cfilt]');if(!b)return;ev.stopPropagation();
  if(b.dataset.cfilt!==undefined){S.cfilt=b.dataset.cfilt;render();return}
  if(b.dataset.copen){S.copen=b.dataset.copen;render();scrollTo(0,0);return}
@@ -726,7 +733,7 @@ function syncMembers(){if(!db||S.role!=='owner'||!S.access)return;const tm=S.acc
  for(const em of S.access.gone||[])if(!tm[em])db.doc('members/'+em).delete().catch(()=>{})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<2)return'עכשיו';if(m<60)return`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?'לפני שעה':`לפני ${h} שעות`;const d=Math.round(h/24);return d===1?'אתמול':`לפני ${d} ימים`};
 const dtS=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.24-28')return['גרסה ישנה','wait'];return['פעיל','ok']}
+function uState(em,m){if(m.off)return['מושהה','off'];const s=S.seen&&S.seen[em];if(!s)return['עוד לא נכנס','wait'];if(s.ver&&s.ver!=='2026.12.27-1')return['גרסה ישנה','wait'];return['פעיל','ok']}
 const UFILT=[['','הכל'],['partner','שותפים'],['manager','מנהלי צוות'],['contractor','קבלנים'],['off','מושהים'],['wait','לא נכנסו / גרסה ישנה']];
 const uShow=(em,m)=>{const f=S.uf||'',q=(S.uq||'').trim().toLowerCase(),st=uState(em,m)[1];
  if(f==='off'&&!m.off)return false;if(f==='wait'&&st!=='wait')return false;if(f&&f!=='off'&&f!=='wait'&&m.role!==f)return false;
@@ -744,7 +751,7 @@ function uCard(em,m){const[stL,stC]=uState(em,m),s=S.seen&&S.seen[em],op=S.uopen
   <div class="utog"><label class="inl"><input type="checkbox" data-uf="on" ${m.off?'':'checked'}> <span><b>גישה פעילה</b><small>כיבוי משהה את הגישה מיד, בלי למחוק. אפשר להפעיל שוב בכל רגע.</small></span></label>
   ${m.role==='partner'?`<label class="inl"><input type="checkbox" data-uf="canedit" ${m.ro?'':'checked'}> <span><b>יכול לשנות</b><small>כבוי: רואה הכל כמוך, אבל לא יכול לשנות, להוסיף או למחוק כלום.</small></span></label>${m.ro?`<label class="inl"><input type="checkbox" data-uf="canstaff" ${m.staff?'checked':''}> <span><b>מכניס מאבטחים ומשבץ</b><small>רואה הכל, כולל הוצאות העסק והרווחים. משנה רק כרטיסי מאבטחים, שיבוץ באירועים וכמה שילם לכל אחד.</small></span></label>`:''}<label class="inl"><input type="checkbox" data-uf="canexp" ${m.exp?'checked':''}> <span><b>רואה את הוצאות העסק</b><small>צפייה בלבד. כבוי: מסך ההוצאות מוסתר ממנו.</small></span></label>`:''}
   ${m.role==='manager'?`<label class="inl"><input type="checkbox" data-uf="canadd" ${m.noAdd?'':'checked'}> <span><b>יכול להוסיף אירועים</b><small>אירוע שהוא מוסיף מגיע אליך בסטטוס פנייה, ואתה מתמחר ומאשר.</small></span></label>`:''}</div>
-  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.24-28'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
+  <dl class="uinfo"><dt>נוסף</dt><dd>${m.added?dtS(m.added):'—'}</dd><dt>כניסה אחרונה</dt><dd>${s?dtS(s.at):'עוד לא נכנס'}</dd><dt>גרסה במכשיר</dt><dd>${s&&s.ver?esc(s.ver)+(s.ver!=='2026.12.27-1'?' (ישנה, צריך לסגור ולפתוח את האפליקציה)':' (עדכנית)'):'—'}</dd><dt>מכשיר</dt><dd>${s&&s.dev?esc(s.dev):'—'}</dd></dl>
   <div class="bar" style="margin:0"><button class="btn sm pri" data-act="uinv">הזמנה בוואטסאפ</button><button class="btn sm" data-act="ucopy">העתקת ההזמנה</button><button class="btn sm" data-act="umail">הזמנה במייל</button><button class="btn sm danger" data-act="urm">הסרה</button></div></div>`:''}</div>`}
 function usersPanel(){const a=S.access||{},all=Object.entries(a.team||{}).sort((x,y)=>(!!x[1].off-!!y[1].off)||(['partner','manager','contractor'].indexOf(x[1].role)-['partner','manager','contractor'].indexOf(y[1].role))||(x[1].name||'').localeCompare(y[1].name||''));
  const cnt=r=>all.filter(([,m])=>m.role===r&&!m.off).length,off=all.filter(([,m])=>m.off).length,wait=all.filter(([em,m])=>uState(em,m)[1]==='wait').length;
@@ -950,7 +957,7 @@ function gImg(src,revoke){return new Promise((ok,bad)=>{const im=new Image();im.
 function gFit(im,side,max){const z=Math.min(1,side/im.naturalWidth,side/im.naturalHeight),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*z));cv.height=Math.max(1,Math.round(im.naturalHeight*z));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
  let q=0.85,d=cv.toDataURL('image/jpeg',q);while(d.length>max&&q>0.3){q-=0.1;d=cv.toDataURL('image/jpeg',q)}return{d,w:cv.width,h:cv.height}}
 const convQ={};let convP=null;
-function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.24-28';
+function conv(){if(convP)return convP;convP=new Promise((ok,bad)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:2px;height:2px;border:0;bottom:0;left:0;opacity:.01;pointer-events:none';f.src='conv.html?v=2026.12.27-1';
  const t=setTimeout(()=>{convP=null;f.remove();bad(new Error('timeout'))},30000);
  addEventListener('message',ev=>{if(ev.source!==f.contentWindow)return;const d=ev.data||{};if(d.ready){clearTimeout(t);ok(f);return}const q=convQ[d.id];if(!q)return;delete convQ[d.id];if(d.ok&&typeof d.url==='string'&&/^data:image\/jpeg;base64,/.test(d.url))q[0](d.url);else q[1](new Error('conv'))});
  document.body.append(f)});return convP}
@@ -1143,6 +1150,10 @@ function expBalance(){const my=expPct()/100;let b=0;
  for(const x of expAll()){const a=N(x.amt);if(x.kind==='settle'){b+=x.from==='partner'?-a:a;continue}
   if(x.by==='owner')b+=a*(1-my);else if(x.by==='partner')b-=a*my}
  return r2(b)}
+function rbPanel(){const T={owner:[],partner:[]};for(const e of Object.values(S.events)){if(e.saved===false||e.status==='בוטל')continue;const R=rbCalc(e);for(const k of['owner','partner'])if(R[k].open)T[k].push([e,r2(R[k].net-R[k].back)])}
+ const nm=k=>k==='owner'?ownerName():partnerName(),L=['owner','partner'].filter(k=>T[k].length);
+ return`<section class="panel"><h2>החזרים מאירועים</h2>${L.length?L.map(k=>`<p style="margin:0 0 6px;font-size:17px"><b>ל${esc(nm(k))} מגיע ${ils(r2(T[k].reduce((a,[,v])=>a+v,0)))}</b> מ־${T[k].length} ${T[k].length===1?'אירוע':'אירועים'}</p><div class="list">${T[k].map(([e,v])=>`<button class="ev" data-open="${esc(e.id)}"><span class="evm"><b>${esc(evName(e))}</b><small>${esc(dmy(e.date)||'')}</small></span><span class="eva"><b class="num">${ils(v)}</b></span></button>`).join('')}</div>`).join(''):'<p class="sub" style="margin:0">אין החזרים פתוחים. כל מי ששם כסף על אירוע קיבל אותו בחזרה.</p>'}
+ <p class="sub" style="margin:8px 0 0">מי ששם כסף על אירוע מכיסו מקבל אותו בחזרה מהכסף של הלקוח. מסמנים "הוחזר" בתשלומים של האירוע.</p></section>`}
 function evProfitMonth(m){let p=0,n=0;for(const e of Object.values(S.events)){if(e.saved===false||e.status==='בוטל'||!done(e)||ym(e.date)!==m)continue;p+=calc(e).profit;n++}return{p:r2(p),n}}
 function expDue(m){const L=expReal(),seen=new Set(L.filter(x=>ym(x.date)===m).map(x=>x.series||x.id)),last={};
  for(const x of L){if(!x.rec)continue;const k=x.series||x.id;if(ym(x.date)>=m)continue;if(!last[k]||x.date>last[k].date)last[k]=x}
@@ -1167,6 +1178,7 @@ function vExp(){if(!expVis()){S.view='home';return render()}const t=today(),m=S.
  <p class="sub" style="margin:0">כל הוצאה מתחלקת ${ex}/${100-ex}. מי ששילם מכיסו מקבל בחזרה את החלק של השני. הוצאות שיצאו מחשבון העסק לא נכנסות להתחשבנות. החישוב כולל את כל החודשים.</p>
  ${Math.abs(bal)>=0.5?`<div class="bar" style="margin:10px 0 0"><button class="btn sm" data-act="expsettle">סימון שהחוב הוחזר</button></div>`:''}
  ${settles.length?`<details style="margin-top:8px"><summary class="sub">החזרים שנרשמו</summary><div class="crew" style="margin-top:6px">${settles.map(x=>`<div class="crow"><div><b>${ils(N(x.amt))}</b><small>${esc(dmy(x.date))} · ${x.from==='partner'?esc(partnerName())+' העביר ל'+esc(ownerName()):esc(ownerName())+' העביר ל'+esc(partnerName())}</small></div><button class="btn sm" data-act="expunsettle" data-id="${esc(x.id)}">ביטול</button></div>`).join('')}</div></details>`:''}</section>
+ ${rbPanel()}
  ${due.length?`<section class="panel"><h2>הוצאות קבועות שעוד לא נרשמו ב${esc(mName(m).split(' ')[0])}</h2><div class="crew">${due.map(x=>`<div class="crow"><div><b>${esc(x.d||x.cat)}</b><small>${ils(N(x.amt))} · שילם: ${esc(byName(x.by))}</small></div><span class="bar" style="margin:0"><button class="btn sm pri" data-act="exprec" data-id="${esc(x.id)}">רישום</button><button class="btn sm" data-act="expstop" data-id="${esc(x.id)}">הפסקה</button></span></div>`).join('')}</div></section>`:''}
  ${cl.length?`<section class="panel"><h2>לפי קטגוריה</h2><div class="ecats">${cl.map(([c,v])=>`<div><span>${esc(c)}</span><span class="ebar"><i style="width:${Math.max(3,Math.round(v/tot*100))}%"></i></span><b class="num">${ils(v)}</b></div>`).join('')}</div>
  <p class="sub" style="margin:8px 0 0">${EBY().filter(([k])=>byT[k]).map(([k,n])=>`${esc(n)} שילם ${ils(byT[k])}`).join(' · ')}</p></section>`:''}
@@ -1314,7 +1326,7 @@ function vEvents(){const t=today(),ym=t.slice(0,7);let mProf=0,recv=0,owe=0;
  drawEvts();$('#q').oninput=ev=>{S.filter=ev.target.value;drawEvts()};
 }
 function evStage(e,c,t){if(e.status==='בוטל')return'past';if(['פנייה','הצעה נשלחה'].includes(e.status))return e.date&&e.date<t?'past':'close';
- const over=e.status==='בוצע'||(e.date&&e.date<t);if(!over)return'staff';return(c.recv>0.5||c.owe>0.5)?'pay':'past'}
+ const over=e.status==='בוצע'||(e.date&&e.date<t);if(!over)return'staff';return(c.recv>0.5||c.owe>0.5||c.rbOpen.length)?'pay':'past'}
 function drawEvts(){const f=S.filter.trim(),t=today();
  const rows=evList().filter(e=>!f||[e.client,e.contact,e.title,e.location].join(' ').includes(f));
  const G={close:[],staff:[],pay:[],past:[]};for(const e of rows){const c=calc(e);G[evStage(e,c,t)].push([e,c])}G.past.reverse();
@@ -1323,7 +1335,7 @@ function drawEvts(){const f=S.filter.trim(),t=today();
  const sec=(k,title,sub,L,right)=>L.length?`<h2 class="sh">${title} <small>${L.length}</small></h2>${sub?`<p class="sub" style="margin:-4px 0 8px">${sub}</p>`:''}<div class="list">${L.map(([e,c])=>{return evCard(e,c,right&&right(e,c))}).join('')}</div>`:'';
  const html=sec('close','לסגירה','פניות והצעות שעוד לא נסגרו',G.close,e=>`<b class="num">${esc(days(e))}</b><small>${esc(e.status)}</small>`)
   +sec('staff','לשיבוץ','אירועים שנסגרו',G.staff,(e,c)=>c.bySize?`<b class="num">${N(e.guards)-c.missing}/${N(e.guards)}</b><small>שובצו</small>`:N(e.guards)?`<b class="num">${N(e.guards)-c.missing}/${N(e.guards)}</b><small>שובצו</small>`:'')
-  +sec('pay','לסגירת תשלומים','האירוע עבר, ונשארו תשלומים',G.pay,(e,c)=>`${c.recv>0.5?`<b class="num neg">${ils(c.recv)}</b><small>לגבות</small>`:''}${c.owe>0.5?`<b class="num">${ils(c.owe)}</b><small>לצוות</small>`:''}`)
+  +sec('pay','לסגירת תשלומים','האירוע עבר, ונשארו תשלומים או החזרים',G.pay,(e,c)=>`${c.recv>0.5?`<b class="num neg">${ils(c.recv)}</b><small>לגבות</small>`:''}${c.owe>0.5?`<b class="num">${ils(c.owe)}</b><small>לצוות</small>`:''}${c.rbOpen.map(k=>`<b class="num">${ils(r2(c.RB[k].net-c.RB[k].back))}</b><small>להחזיר ל${esc(k==='owner'?ownerName():partnerName())}</small>`).join('')}`)
   +pastSec(G.past,f);
  $('#evt').innerHTML=html||nothing(f?'אין אירועים שמתאימים לחיפוש.':'אין עדיין אירועים. לוחצים על + כדי לפתוח אירוע.')}
 
@@ -1449,17 +1461,19 @@ function staffDlg(e,i){const r=e.staff[i];if(!r)return;const d=document.createEl
  const close=()=>{d.remove();drawRows(e,'staff')};
  draw();d.addEventListener('input',onField);d.addEventListener('change',onField);d.addEventListener('click',ev=>{if(ev.target===d)close()});document.body.append(d)}
 function drawPay(e){const c=calc(e),cash=e.payMode==='cash';
- const pc=$('#pcl');if(pc){const L=e.inPay.map((p,i)=>N(p.amt)?`<div class="pline"><span>${esc(dmy(p.dt)||'')}</span><b>${ils(N(p.amt))}</b><select data-pim="${i}" aria-label="דרך התשלום">${METHODS.map(m=>`<option ${m===p.m?'selected':''}>${m}</option>`).join('')}</select><button class="x" data-pin="${i}" aria-label="מחיקת התשלום">✕</button></div>`:'').join('');
+ const pc=$('#pcl');if(pc){const L=e.inPay.map((p,i)=>N(p.amt)?`<div class="pline"><span>${esc(dmy(p.dt)||'')}</span><b>${ils(N(p.amt))}</b><select data-pim="${i}" aria-label="דרך התשלום">${METHODS.map(m=>`<option ${m===p.m?'selected':''}>${m}</option>`).join('')}</select><select data-pito="${i}" aria-label="למי נכנס הכסף">${PBY().map(([k,n])=>`<option value="${k}" ${k===(p.to||'biz')?'selected':''}>${k==='biz'?'נכנס לחשבון העסק':'נכנס ל'+esc(n)}</option>`).join('')}</select><button class="x" data-pin="${i}" aria-label="מחיקת התשלום">✕</button></div>`:'').join('');
   const pm=METHODS.includes(e.payM)?e.payM:(cash?'מזומן':'העברה בנקאית');
   pc.innerHTML=`<div class="segs pm"><button class="seg" data-act="pmode" data-m="inv" aria-pressed="${!cash}">חשבונית + מע״מ</button><button class="seg" data-act="pmode" data-m="cash" aria-pressed="${cash}">מזומן</button></div>
   <div class="psum"><div><span>ללקוח</span><b>${ils(c.gross)}</b></div><div><span>התקבל</span><b>${ils(c.got)}</b></div><div><span>נשאר</span><b class="${c.recv>0.5?'neg':'pos'}">${ils(Math.max(0,c.recv))}</b></div></div>
-  ${L}${c.recv>0.5?`<label class="f pmeth">דרך התשלום<select id="pmeth">${METHODS.map(m=>`<option ${m===pm?'selected':''}>${m}</option>`).join('')}</select></label><div class="bar"><button class="btn pri" data-act="cpaid">הלקוח שילם הכל</button><input id="ppart" type="number" inputmode="decimal" placeholder="סכום חלקי" style="flex:1 1 110px"><button class="btn" data-act="cpart">הוספה</button></div>`:`<p class="pos" style="margin:6px 0 0;font-weight:700">${c.gross>0.5?'הלקוח שילם הכל':''}</p>`}`}
+  ${L}${c.recv>0.5?`<label class="f pmeth">דרך התשלום<select id="pmeth">${METHODS.map(m=>`<option ${m===pm?'selected':''}>${m}</option>`).join('')}</select></label><label class="f pmeth">הכסף נכנס ל<select id="payto">${PBY().map(([k,n])=>`<option value="${k}" ${k===(e.payTo||'biz')?'selected':''}>${k==='biz'?'חשבון העסק':esc(n)}</option>`).join('')}</select></label><div class="bar"><button class="btn pri" data-act="cpaid">הלקוח שילם הכל</button><input id="ppart" type="number" inputmode="decimal" placeholder="סכום חלקי" style="flex:1 1 110px"><button class="btn" data-act="cpart">הוספה</button></div>`:`<p class="pos" style="margin:6px 0 0;font-weight:700">${c.gross>0.5?'הלקוח שילם הכל':''}</p>`}`}
  const box=$('#r-pay');if(!box)return;const ps=c.pay.filter(p=>p.who!==NONAME||p.due);
  if(!ps.length){box.innerHTML='<p class="empty">אין עדיין למי לשלם. משבצים מאבטחים, והם יופיעו כאן.</p>';return}
  const open=ps.filter(p=>!p.unk&&p.due&&p.paid<p.due-0.5).length;
- box.innerHTML=ps.map(p=>{const ok=p.due&&!p.unk&&p.paid>=p.due-0.5;return`<div class="pline${ok?' pdone':''}"><span class="pn">${esc(p.who)}</span>${p.unk||!p.due?`<b class="neg">אין סכום</b><button class="btn sm" data-pfix="${esc(p.who)}">קביעת סכום</button>`:`<b>${ils(p.due)}</b><button class="btn sm${ok?'':' pri'}" data-ptog="${esc(p.who)}">${ok?'שולם ✓':'סימון ששולם'}</button>`}</div>`}).join('')
-  +(open>1?`<div class="bar"><button class="btn" data-act="paycash">שולם מזומן לכולם</button></div>`:'');
+ box.innerHTML=ps.map(p=>{const ok=p.due&&!p.unk&&p.paid>=p.due-0.5;return`<div class="pline${ok?' pdone':''}"><span class="pn">${esc(p.who)}</span>${p.unk||!p.due?`<b class="neg">אין סכום</b><button class="btn sm" data-pfix="${esc(p.who)}">קביעת סכום</button>`:`<b>${ils(p.due)}</b><button class="btn sm${ok?'':' pri'}" data-ptog="${esc(p.who)}">${ok?'שולם ✓':'סימון ששולם'}</button>${ok?`<select class="pby" data-pby="${esc(p.who)}" aria-label="מי שילם">${(e.paid[p.who]||{}).by?'':'<option value="" selected>מי שילם?</option>'}${PBY().map(([k,n])=>`<option value="${k}" ${k===(e.paid[p.who]||{}).by?'selected':''}>${k==='biz'?'שולם מחשבון העסק':'שילם: '+esc(n)}</option>`).join('')}</select>`:''}`}</div>`}).join('')
+  +(open>1?`<div class="bar"><button class="btn" data-act="paycash">שולם מזומן לכולם</button></div>`:'')+rbHtml(e,c);
 }
+function rbHtml(e,c){const nm=k=>k==='owner'?ownerName():partnerName(),L=['owner','partner'].filter(k=>c.RB[k].out||c.RB[k].inn);if(!L.length)return'';
+ return`<div class="rbx"><h3>החזרים</h3>${L.map(k=>{const x=c.RB[k],left=r2(x.net-x.back);return`<div class="pline${x.open?'':' pdone'}"><span class="pn">${esc(nm(k))}<small>${x.out?`שם על האירוע ${ils(x.out)}`:''}${x.out&&x.inn?' · ':''}${x.inn?`קיבל מהלקוח ${ils(x.inn)}`:''}</small></span>${x.net>0.5?(x.open?`<b>מגיע לו ${ils(left)}</b><button class="btn sm pri" data-rbok="${k}">הוחזר</button>`:`<b class="pos">הוחזר ✓</b><button class="btn sm" data-rbun="${k}">ביטול</button>`):x.net<-0.5?`<b>אצלו ${ils(-x.net)} מהאירוע</b>`:'<b class="pos">מאוזן</b>'}</div>`}).join('')}</div>`}
 function syncPrice(e){const H=hours(e),g=N(e.guards);
  if(e.priceMode==='hour'){e.clientTotal=N(e.clientRate)&&g&&H?r2(N(e.clientRate)*g*H):''}
  else{e.clientRate=N(e.clientTotal)&&g&&H?r2(N(e.clientTotal)/(g*H)):''}
@@ -1668,7 +1682,7 @@ function acctPanel(){return`<p class="sub" style="margin:0 0 10px">${window.APEX
  ${S.role==='owner'||S.role==='partner'?`<p class="sub" style="margin:0 0 10px">מצב חיבור: ${S.live?'מסונכרן עם השרת':'עוד לא אושר מול השרת'} · אירועים ממנהל הצוות שממתינים לקליטה: ${S.ibOk?N(S.ibN):'לא נבדק'+(S.ibErr?' ('+esc(S.ibErr)+')':'')} · אירועים אצל מנהל הצוות: ${Object.keys(S.crew||{}).length}</p>`:''}
  <div class="bar" style="margin:0"><button class="btn" data-act="export">גיבוי לקובץ</button><button class="btn" data-act="import">ייבוא מקובץ</button>${S.role==='owner'?'<button class="btn" data-act="rules">כללי אבטחה ל־Firebase</button>':''}${S.role==='owner'||S.role==='partner'?'<button class="btn" data-act="mydev">חיבור מכשיר נוסף שלי</button>':''}<button class="btn danger" data-act="signout">יציאה מהחשבון</button></div>
  <input type="file" id="impf" accept="application/json,.json" hidden><p class="msg" id="impmsg"></p>
- <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.24-28</p>`}
+ <p class="sub" style="text-align:center;margin:14px 0 0">APEX אבטחה · גרסה 2026.12.27-1</p>`}
 const backup=()=>({app:'apex',v:1,at:new Date().toISOString(),events:S.events,people:S.people,settings:S.settings});
 async function exportData(){const name=`APEX גיבוי ${today()}.json`,blob=new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markBackup();return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -1767,17 +1781,19 @@ document.addEventListener('click',ev=>{
  if(a==='stset'){const to=t.dataset.to;const go=()=>{e.status=to;saveEv(e);vEvent();toast(to==='בוטל'?'האירוע סומן כמבוטל':'הסטטוס עודכן: '+to)};if(to==='בוטל')return confirmBox(`לסמן את "${evName(e)}" כמבוטל?`,go);go();return}
  if(a==='stnext'){const to=t.dataset.to;if(to==='pay'){const p=$('#sec-pay');if(p){p.hidden=false;p.open=true;p.scrollIntoView&&p.scrollIntoView({block:'start'})}return}e.status=to;saveEv(e);vEvent();if(to==='סגור'){const x=$('#sec-staff');if(x&&x.scrollIntoView)x.scrollIntoView({block:'start'})}toast(to==='סגור'?'האירוע סגור. אפשר לשבץ':to==='בוצע'?'סומן שבוצע. נשאר לסגור תשלומים':'הסטטוס עודכן');return}
  if(a==='pmode'){e.payMode=t.dataset.m==='cash'?'cash':'';e.payM=e.payMode==='cash'?'מזומן':'העברה בנקאית';saveEv(e);drawPay(e);refresh(e);return}
- if(a==='cpart'){const v=N(($('#ppart')||{}).value);if(v>0){e.inPay.push({dt:today(),amt:r2(v),m:METHODS.includes(e.payM)?e.payM:(e.payMode==='cash'?'מזומן':'העברה בנקאית'),note:''});saveEv(e);drawPay(e);refresh(e);toast('נרשם תשלום של '+ils(v))}return}
- if(a==='cpaid'){const c=calc(e);if(c.recv>0.5){e.inPay.push({dt:today(),amt:r2(c.recv),m:METHODS.includes(e.payM)?e.payM:(e.payMode==='cash'?'מזומן':'העברה בנקאית'),note:''});drawRows(e,'inPay');saveEv(e);refresh(e);drawPay(e);toast('נרשם תשלום של '+ils(c.recv))}return}
- if(a==='paycash'){for(const p of calc(e).pay){if(p.unk||!p.due||p.who===NONAME)continue;const c=e.paid[p.who]||{};if(N(c.amt)>=p.due-0.5)continue;e.paid[p.who]={amt:p.due,dt:c.dt||today(),m:'מזומן'}}drawPay(e);saveEv(e);refresh(e);toast('סומן ששולם מזומן לכל הצוות');return}
+ if(a==='cpart'){const v=N(($('#ppart')||{}).value);if(v>0){e.inPay.push({dt:today(),amt:r2(v),m:METHODS.includes(e.payM)?e.payM:(e.payMode==='cash'?'מזומן':'העברה בנקאית'),note:'',to:e.payTo||'biz'});saveEv(e);drawPay(e);refresh(e);toast('נרשם תשלום של '+ils(v))}return}
+ if(a==='cpaid'){const c=calc(e);if(c.recv>0.5){e.inPay.push({dt:today(),amt:r2(c.recv),m:METHODS.includes(e.payM)?e.payM:(e.payMode==='cash'?'מזומן':'העברה בנקאית'),note:'',to:e.payTo||'biz'});drawRows(e,'inPay');saveEv(e);refresh(e);drawPay(e);toast('נרשם תשלום של '+ils(c.recv))}return}
+ if(a==='paycash'){for(const p of calc(e).pay){if(p.unk||!p.due||p.who===NONAME)continue;const c=e.paid[p.who]||{};if(N(c.amt)>=p.due-0.5)continue;e.paid[p.who]={amt:p.due,dt:c.dt||today(),m:'מזומן',by:c.by||defBy()}}drawPay(e);saveEv(e);refresh(e);toast('סומן ששולם מזומן לכל הצוות');return}
  if(t.dataset.sopen!==undefined){staffDlg(e,+t.dataset.sopen);return}
  if(t.dataset.rm){e[t.dataset.rm].splice(+t.dataset.i,1);drawRows(e,t.dataset.rm);drawPay(e);saveEv(e);refresh(e);return}
  if(t.dataset.pin!==undefined){e.inPay.splice(+t.dataset.pin,1);saveEv(e);drawPay(e);refresh(e);return}
  if(t.dataset.otopen!==undefined){otDlg(e,+t.dataset.otopen);return}
  if(t.dataset.xopen!==undefined){xDlg(e,+t.dataset.xopen);return}
  if(t.dataset.pedit){pDlg(t.dataset.pedit);return}
+ if(t.dataset.rbok){const x=calc(e).RB[t.dataset.rbok];e.rb={...(e.rb||{}),[t.dataset.rbok]:{amt:x.net,dt:today()}};saveEv(e);drawPay(e);refresh(e);toast('סומן שהכסף הוחזר');return}
+ if(t.dataset.rbun){const r={...(e.rb||{})};delete r[t.dataset.rbun];e.rb=r;saveEv(e);drawPay(e);refresh(e);return}
  if(t.dataset.pfix){const i=e.staff.findIndex(r=>payee(r)===t.dataset.pfix);if(i>=0)staffDlg(e,i);return}
- if(t.dataset.ptog){const p=calc(e).pay.find(x=>x.who===t.dataset.ptog);if(p){const ok=p.paid>=p.due-0.5;if(ok)delete e.paid[p.who];else e.paid[p.who]={amt:p.due,dt:today(),m:'מזומן'};drawPay(e);saveEv(e);refresh(e)}return}
+ if(t.dataset.ptog){const p=calc(e).pay.find(x=>x.who===t.dataset.ptog);if(p){const ok=p.paid>=p.due-0.5;if(ok)delete e.paid[p.who];else e.paid[p.who]={amt:p.due,dt:today(),m:'מזומן',by:defBy()};drawPay(e);saveEv(e);refresh(e)}return}
  if(t.dataset.payall){const p=calc(e).pay.find(x=>x.who===t.dataset.payall);if(p){const c=e.paid[p.who]||{};e.paid[p.who]={amt:p.due,dt:c.dt||today(),m:c.m||METHODS[0]};drawPay(e);saveEv(e);refresh(e)}return}
  if(a==='radios'){addRadios(e);drawRows(e,'extras');drawPay(e);saveEv(e);refresh(e);return}
  if(a==='fill'){const gr=e.staff.filter(r=>!isMgr(r));let ma=Math.max(0,N(e.armed)-gr.filter(isArmed).length),miss=Math.max(0,N(e.guards)-gr.length);while(miss-->0){e.staff.push(staffRow(e,ma-->0?'מאבטח חמוש':'מאבטח'))}drawRows(e,'staff');drawPay(e);saveEv(e);refresh(e);return}
@@ -1796,7 +1812,7 @@ document.addEventListener('click',ev=>{
 function autoLinesWith(e,mgr){const s=e.staff;e.staff=mgr?[...s,{role:'מנהל צוות'}]:s.filter(r=>!isMgr(r));const L=autoLines(e);e.staff=s;return L}
 function fillClient(e,name){const prev=Object.values(S.events).filter(x=>x.id!==e.id&&(x.client||'').trim()===name.trim()).sort((a,b)=>N(b.created)-N(a.created))[0];if(!prev)return;
  for(const k of['contact','phone','email','taxId'])if(!e[k]&&prev[k]){e[k]=prev[k];const el=app.querySelector(`[data-k=${k}]`);if(el)el.value=prev[k]}}
-function onField(ev){if(S.ro&&!(ev.target&&ev.target.closest&&ev.target.closest('[data-arr=staff]')))return;
+function onField(ev){if(S.ro&&!(ev.target&&ev.target.closest&&(ev.target.closest('[data-arr=staff]')||(S.staffOK&&ev.target.dataset&&ev.target.dataset.pby!==undefined))))return;
  const el=ev.target;
  if(el.dataset.c!==undefined){if(ev.type==='change'&&el.type!=='checkbox')return;const k=el.dataset.c;S.calc[k]=el.type==='checkbox'?el.checked:el.value;calcOut();return}
  if(el.dataset.s!==undefined){S.settings[el.dataset.s]=el.type==='checkbox'?el.checked:el.value;saveSet();return}
@@ -1805,6 +1821,9 @@ function onField(ev){if(S.ro&&!(ev.target&&ev.target.closest&&ev.target.closest(
  if(el.id==='watxt'){S.wa.txt=el.value;S.wa.edited=true;waLinks(e);return}
  if(el.dataset.req){e.req={...(e.req||{}),[el.dataset.req]:el.value===''?0:Math.max(0,Math.round(N(el.value)))};const sum=RSZ.reduce((a,z)=>a+N(e.req[z]),0);if(sum){e.guards=sum;const g=app.querySelector('[data-k=guards]');if(g)g.value=sum}const rb=$('#rrb');if(rb)rb.innerHTML=rrbHtml(e);saveEv(e);refresh(e);return}
  if(el.id==='pmeth'){e.payM=el.value;saveEv(e);return}
+ if(el.id==='payto'){e.payTo=el.value;saveEv(e);return}
+ if(el.dataset.pby!==undefined){const c=e.paid[el.dataset.pby];if(c){if(el.value)c.by=el.value;else delete c.by;saveEv(e);drawPay(e);refresh(e)}return}
+ if(el.dataset.pito!==undefined){const p=e.inPay[+el.dataset.pito];if(p){p.to=el.value;saveEv(e);drawPay(e);refresh(e)}return}
  if(el.dataset.pim!==undefined){const p=e.inPay[+el.dataset.pim];if(p){p.m=el.value;saveEv(e)}return}
  if(el.dataset.xc){e.xc={...(e.xc||{}),[el.dataset.xc]:el.value===''?'':N(el.value)};saveEv(e);refresh(e);return}
  if(el.dataset.xcd!==undefined){e.xc={...(e.xc||{}),otherD:el.value.slice(0,80)};saveEv(e);return}
@@ -1866,7 +1885,7 @@ let bootRole=null;try{const r=JSON.parse(localStorage.getItem('apex.role')||'nul
 if(bootRole==='manager'||bootRole==='contractor'){try{const c=JSON.parse(localStorage.getItem(CSNAP)||'null');if(c){S.crew=c;S.ready=true;setSave('מתחבר…');render()}}catch(_){}}
 else (()=>{try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(s&&s.events){for(const[k,v]of Object.entries(s.events))S.events[k]=fix({...v,id:k});for(const[k,v]of Object.entries(s.people||{}))S.people[k]=normP({id:k,name:'',role:'מאבטח',phone:'',note:'',...v});S.settings={...DEF,...(s.settings||{})};S.ready=true;setSave('מתחבר…');render()}}catch(_){}})();
 window.APEX_START=(d,info)=>{{const RO=p=>{try{roCalc()}catch(_){}const q=String(p);return S.ro&&!/^seen\//.test(q)&&!(S.staffOK&&(/^events\//.test(q)||/^pool\//.test(q)))},_doc=d.doc,_send=d.send,_drop=d.drop;d.doc=p=>{const o=_doc(p);return{...o,set:x=>RO(p)?Promise.resolve():(S.ro&&/^events\//.test(String(p))?(o.upd?o.upd({staff:x.staff||[],paid:x.paid||{}}):Promise.resolve()):o.set(x)),delete:()=>RO(p)||(S.ro&&/^events\//.test(String(p)))?Promise.resolve():o.delete()}};if(_send)d.send=(p,x)=>RO(p)?Promise.resolve():_send(p,x);if(_drop)d.drop=p=>RO(p)?Promise.resolve():_drop(p)}db=d;info=info||{role:'owner'};S.role=info.role||'owner';S.email=info.email||'';if(info.access)S.access=info.access;
- if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.24-28',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
+ if(S.role!=='owner'&&S.email){const ua=navigator.userAgent||'',sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;(db.send||(()=>Promise.resolve()))('seen/'+S.email,{at:Date.now(),ver:'2026.12.27-1',dev:(/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'מכשיר אחר')+(sa?' · אפליקציה':' · דפדפן')}).catch(()=>{})}
  if(S.role==='owner'&&db.qcol)db.qcol('seen').onSnapshot(snap=>{const o={};for(const x of snap.docs)o[x.id]=x.data();const ch=JSON.stringify(o)!==JSON.stringify(S.seen);S.seen=o;if(ch&&S.ready&&S.view==='settings'&&!focusedIn(app))render()},()=>{});
  if(S.role==='manager'||S.role==='contractor'){S.events={};S.people={};
   db.collection(S.role==='contractor'?'cx/'+S.email+'/ev':'crew').onSnapshot(snap=>{const c={};for(const x of snap.docs)c[x.id]=x.data();const ch=JSON.stringify(c)!==JSON.stringify(S.crew);S.crew=c;crewSnapSave();setSave(onlineMsg());if(!S.ready){S.ready=true;render()}else if(ch)render()},()=>setSave('שגיאה בטעינה',1));
